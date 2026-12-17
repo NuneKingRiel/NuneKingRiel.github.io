@@ -107,6 +107,78 @@
         .glow-cyan {
             animation: pulseGlow 2.4s infinite ease-in-out;
         }
+        /* Mobile Mode Compact Full-Screen Fit */
+        body.mobile-mode header {
+            padding: 2px 6px;
+            gap: 4px;
+            font-size: 10px;
+        }
+        body.mobile-mode header .text-sm,
+        body.mobile-mode header .text-xs {
+            font-size: 10px !important;
+        }
+        body.mobile-mode main {
+            padding: 0;
+        }
+        body.mobile-mode #canvas-wrapper {
+            border-radius: 0;
+            border: none;
+            max-width: 100%;
+        }
+        body.mobile-mode footer {
+            display: none;
+        }
+        body.mobile-mode #mobile-overlay-controls {
+            display: flex;
+        }
+        #mobile-overlay-controls {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 25;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding: 12px 18px 14px 18px;
+        }
+        #joystick-zone {
+            width: 112px;
+            height: 112px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.45);
+            border: 2px solid rgba(56, 189, 248, 0.45);
+            position: relative;
+            pointer-events: auto;
+            touch-action: none;
+        }
+        #joystick-knob {
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: rgba(56, 189, 248, 0.55);
+            border: 2px solid rgba(125, 211, 252, 0.9);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        .mobile-action-btn {
+            pointer-events: auto;
+            touch-action: none;
+            width: 58px;
+            height: 58px;
+            border-radius: 9999px;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            font-weight: 800;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.1;
+        }
     </style>
 </head>
 <body class="relative">
@@ -116,7 +188,7 @@
     <!-- Top HUD Header -->
     <header class="w-full bg-[#0b0f17] border-b border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
         <div class="flex items-center gap-3">
-            <span class="text-cyan-400 font-extrabold tracking-wider text-sm sm:text-base glow-cyan">[GLYPH//DASH]</span>
+            <span class="text-cyan-400 font-extrabold tracking-wider text-sm sm:text-base glow-cyan">A Coding Game</span>
             <span class="text-xs px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">
                 FLOOR <strong id="hud-floor" class="text-cyan-300">1</strong>
             </span>
@@ -191,7 +263,7 @@
             <div id="start-overlay" class="absolute inset-0 z-30 bg-[#07090d]/95 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
                 <div class="max-w-3xl w-full bg-[#0d131f] border border-cyan-500/50 rounded-xl p-4 sm:p-6 shadow-2xl my-auto">
                     <div class="text-center border-b border-slate-800 pb-3 mb-4">
-                        <h1 class="text-cyan-400 font-extrabold text-xl sm:text-3xl tracking-widest glow-cyan">[GLYPH//DASH]</h1>
+                        <h1 class="text-cyan-400 font-extrabold text-xl sm:text-3xl tracking-widest glow-cyan">A Coding Game</h1>
                         <p class="text-xs text-slate-400 mt-1">Select your Primary &amp; Secondary runtime weapons. WASD/Arrows to move, SPACE to dash, F/Click to fire, E/Right-Click for secondary.</p>
                     </div>
 
@@ -284,24 +356,33 @@
         </div>
     </main>
 
-    <!-- Bottom Action Bar & Mobile Controls -->
+    <!-- Mobile Mode Overlay Controls (Virtual Joystick + Floating Action Buttons) -->
+    <div id="mobile-overlay-controls">
+        <div id="joystick-zone">
+            <div id="joystick-knob"></div>
+        </div>
+        <div class="flex items-end gap-2.5">
+            <button id="btn-mj-dash" class="mobile-action-btn border-2 border-sky-400/80 text-sky-300">
+                &gt;&gt;<br>DASH
+            </button>
+            <button id="btn-mj-sec" class="mobile-action-btn border-2 border-purple-400/80 text-purple-300">
+                [E]<br>SEC
+            </button>
+            <button id="btn-mj-fire" class="mobile-action-btn border-2 border-fuchsia-400/80 text-fuchsia-300 w-[68px] h-[68px]">
+                [F]<br>FIRE
+            </button>
+        </div>
+    </div>
+
+    <!-- Bottom Action Bar & Desktop Controls -->
     <footer class="w-full bg-[#0b0f17] border-t border-slate-800 px-3 py-2 z-20 shrink-0">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div id="status-log" class="text-xs text-slate-300 truncate max-w-full sm:max-w-md text-center sm:text-left">
                 <span class="text-cyan-400 font-bold">&gt;</span> Choose Primary &amp; Secondary weapons to start.
             </div>
 
-            <!-- Touch & Quick Action Controls -->
+            <!-- Quick Action Controls -->
             <div id="touch-controls" class="flex items-center gap-1.5 flex-wrap justify-center">
-                <div id="mobile-dpad" class="grid grid-cols-3 gap-1 sm:hidden mr-1">
-                    <div></div>
-                    <button id="btn-m-up" class="btn-glyph px-3 py-2 rounded text-xs font-bold">W</button>
-                    <div></div>
-                    <button id="btn-m-left" class="btn-glyph px-3 py-2 rounded text-xs font-bold">A</button>
-                    <button id="btn-m-down" class="btn-glyph px-3 py-2 rounded text-xs font-bold">S</button>
-                    <button id="btn-m-right" class="btn-glyph px-3 py-2 rounded text-xs font-bold">D</button>
-                </div>
-
                 <button id="btn-dash" class="btn-glyph px-3 py-2 rounded-lg text-xs font-bold border-sky-500/60 text-sky-300">
                     [SPACE] DASH
                 </button>
@@ -564,6 +645,32 @@
                 gold: 11,
                 desc: 'Corrupts memory pointers to blink-teleport closer to @.'
             },
+            THREAD_BARRAGE: {
+                type: 'THREAD_BARRAGE',
+                glyph: 'W',
+                name: 'ThreadPool.Barrage',
+                color: '#a3e635',
+                minFloor: 10,
+                weight: 8,
+                baseHp: 24,
+                baseDmg: 1,
+                speed: 2.35,
+                gold: 16,
+                desc: 'Rare! Fires 8 shots in 0.5s (2s CD), dashes to dodge bullets (4.5s CD), and every 4th shot Battle Cries enemies within 21 tiles (+200% SPD/DMG for 2.5s).'
+            },
+            KERNEL_TANK: {
+                type: 'KERNEL_TANK',
+                glyph: 'O',
+                name: 'KernelPanic.Tank',
+                color: '#f97316',
+                minFloor: 5,
+                weight: 4,
+                baseHp: 60,
+                baseDmg: 10,
+                speed: 0.95,
+                gold: 22,
+                desc: 'Very Rare! Huge & slow, parries player bullets. After 7 ally deaths within 21 tiles, ENRAGES (+100% SPD, +300% DMG, covers all ally damage in 21 tiles).'
+            },
             BOSS_SYS_EXIT: {
                 type: 'BOSS_SYS_EXIT',
                 glyph: 'B',
@@ -592,50 +699,138 @@
                 icon: '[!HP]',
                 name: 'Glass Edge',
                 color: '#f43f5e',
-                cond: 'When HP <= 50%',
-                effect: '+15% ALL DMG while injured.'
+                cond: 'When HP == 1',
+                effect: '+80% ALL DMG while literally 1 hit from death.'
             },
             {
                 id: 'full_focus',
                 icon: '[=HP]',
                 name: 'Full Focus',
                 color: '#34d399',
-                cond: 'When HP == 100%',
-                effect: '+10% ALL DMG while at full integrity.'
+                cond: 'When HP is ODD',
+                effect: '+22% ALL DMG whenever your HP is an odd number.'
             },
             {
                 id: 'rich_code',
                 icon: '[$$$]',
                 name: 'Rich Code',
                 color: '#fbbf24',
-                cond: 'When $ >= 20',
-                effect: '+10% Move Speed while carrying $20+.'
+                cond: 'When $ is a Prime #',
+                effect: '+25% Move Speed while carrying a prime amount of $.'
             },
             {
                 id: 'dash_nova',
                 icon: '[>>!]',
                 name: 'Dash Spark',
                 color: '#38bdf8',
-                cond: 'While Dashing',
-                effect: '+4 Dash Slice DMG.'
+                cond: 'While Dashing & Broke ($==0)',
+                effect: '+18 Dash Slice DMG when you have $0.'
             },
             {
                 id: 'blood_cache',
                 icon: '[+10]',
                 name: 'Blood Cache',
                 color: '#fb7185',
-                cond: 'Every 10 Kills',
-                effect: 'Restore +1 HP every 10th termination.'
+                cond: 'Every 13th Kill',
+                effect: 'Restore +3 HP on every 13th cursed termination.'
             },
             {
                 id: 'low_ammo_fury',
                 icon: '[0/x]',
                 name: 'Reserve Fury',
                 color: '#fb923c',
-                cond: 'When Ammo < 50%',
-                effect: '+12% ALL DMG on low primary/secondary ammo.'
+                cond: 'Standing Completely Still',
+                effect: '+30% ALL DMG while not pressing movement keys.'
+            },
+            {
+                id: 'diagonal_coder',
+                icon: '[↗↙]',
+                name: 'Diagonal Coder',
+                color: '#a78bfa',
+                cond: 'Moving Diagonally',
+                effect: '+25% ALL DMG only while holding 2 movement axes.'
+            },
+            {
+                id: 'even_floor_god',
+                icon: '[2N]',
+                name: 'Even Floor Enjoyer',
+                color: '#2dd4bf',
+                cond: 'On Even Floors (2,4,6...)',
+                effect: '+20% ALL DMG on even-numbered floors.'
+            },
+            {
+                id: 'odd_floor_goblin',
+                icon: '[2N+1]',
+                name: 'Odd Floor Goblin',
+                color: '#facc15',
+                cond: 'On Odd Floors (1,3,5...)',
+                effect: '+20% ALL DMG on odd-numbered floors.'
+            },
+            {
+                id: 'broke_buff',
+                icon: '[$0]',
+                name: 'Unpaid Intern',
+                color: '#94a3b8',
+                cond: 'When $ < 5',
+                effect: '+35% ALL DMG because you cannot afford upgrades.'
+            },
+            {
+                id: 'no_friends',
+                icon: '[0T]',
+                name: 'Solo Dev',
+                color: '#e879f9',
+                cond: 'When 0 Allies Exist',
+                effect: '+18% ALL DMG when no allied T/t is alive.'
+            },
+            {
+                id: 'many_enemies',
+                icon: '[>15]',
+                name: 'Spaghetti Codebase',
+                color: '#fb923c',
+                cond: 'When > 15 Enemies Alive',
+                effect: '+20% ALL DMG while the floor is a mess.'
+            },
+            {
+                id: 'dash_ready_buff',
+                icon: '[RDY]',
+                name: 'Fear of Commitment',
+                color: '#38bdf8',
+                cond: 'While Dash is Ready',
+                effect: '+15% ALL DMG as long as you refuse to dash.'
+            },
+            {
+                id: 'exact_multiple_10',
+                icon: '[x10]',
+                name: 'Clean Commit',
+                color: '#4ade80',
+                cond: 'When $ % 10 == 0',
+                effect: '+28% ALL DMG when your $ ends in 0.'
+            },
+            {
+                id: 'overclock_addict',
+                icon: '[OVR]',
+                name: 'Overclock Addict',
+                color: '#f97316',
+                cond: 'If Overriding Lv >= 3',
+                effect: '+25% extra ALL DMG while overclocked.'
+            },
+            {
+                id: 'last_stand_hp',
+                icon: '[%5]',
+                name: 'Modulo Survivor',
+                color: '#f43f5e',
+                cond: 'When HP % 5 == 0',
+                effect: '+30% ALL DMG when HP is a multiple of 5.'
             }
         ];
+
+        function isPrime(n) {
+            if (n < 2) return false;
+            for (let i = 2; i * i <= n; i++) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
 
         let bestStageBeaten = Math.max(1, parseInt(localStorage.getItem(BEST_STAGE_KEY) || '1', 10));
 
@@ -665,6 +860,7 @@
             shakeTime: 0,
             shakeMag: 0,
             keys: {},
+            joystick: { active: false, dx: 0, dy: 0 },
             mouse: { x: 0, y: 0, worldX: 0, worldY: 0, primDown: false, secDown: false },
             player: null
         };
@@ -730,17 +926,37 @@
         function getPlayerDmgMult(p = state.player) {
             if (!p) return 1.0;
             let mult = p.baseDmgMult * (1 + p.overrideLevel * 0.05);
+            const movingX = (state.keys['a'] || state.keys['arrowleft'] || state.keys['d'] || state.keys['arrowright']) || Math.abs(state.joystick.dx) > 0.25;
+            const movingY = (state.keys['w'] || state.keys['arrowup'] || state.keys['s'] || state.keys['arrowdown']) || Math.abs(state.joystick.dy) > 0.25;
+            const isMoving = movingX || movingY;
+
             const lowHpStacks = countPassive('glass_edge', p);
-            if (lowHpStacks > 0 && p.hp <= p.maxHp * 0.5) mult *= (1 + 0.15 * lowHpStacks);
+            if (lowHpStacks > 0 && Math.ceil(p.hp) === 1) mult *= (1 + 0.80 * lowHpStacks);
             const fullHpStacks = countPassive('full_focus', p);
-            if (fullHpStacks > 0 && p.hp >= p.maxHp) mult *= (1 + 0.10 * fullHpStacks);
-            const lowAmmoStacks = countPassive('low_ammo_fury', p);
-            if (lowAmmoStacks > 0 && (
-                (p.weaponMaxAmmo > 0 && p.weaponAmmo < p.weaponMaxAmmo * 0.5) ||
-                (p.secMaxAmmo > 0 && p.secAmmo < p.secMaxAmmo * 0.5)
-            )) {
-                mult *= (1 + 0.12 * lowAmmoStacks);
-            }
+            if (fullHpStacks > 0 && Math.ceil(p.hp) % 2 === 1) mult *= (1 + 0.22 * fullHpStacks);
+            const stillStacks = countPassive('low_ammo_fury', p);
+            if (stillStacks > 0 && !isMoving) mult *= (1 + 0.30 * stillStacks);
+            const diagStacks = countPassive('diagonal_coder', p);
+            if (diagStacks > 0 && movingX && movingY) mult *= (1 + 0.25 * diagStacks);
+            const evenFloorStacks = countPassive('even_floor_god', p);
+            if (evenFloorStacks > 0 && state.floor % 2 === 0) mult *= (1 + 0.20 * evenFloorStacks);
+            const oddFloorStacks = countPassive('odd_floor_goblin', p);
+            if (oddFloorStacks > 0 && state.floor % 2 === 1) mult *= (1 + 0.20 * oddFloorStacks);
+            const brokeStacks = countPassive('broke_buff', p);
+            if (brokeStacks > 0 && p.gold < 5) mult *= (1 + 0.35 * brokeStacks);
+            const soloStacks = countPassive('no_friends', p);
+            if (soloStacks > 0 && state.allies.length === 0) mult *= (1 + 0.18 * soloStacks);
+            const spamStacks = countPassive('many_enemies', p);
+            if (spamStacks > 0 && state.enemies.length > 15) mult *= (1 + 0.20 * spamStacks);
+            const dashReadyStacks = countPassive('dash_ready_buff', p);
+            if (dashReadyStacks > 0 && p.dashCharges > 0) mult *= (1 + 0.15 * dashReadyStacks);
+            const mod10Stacks = countPassive('exact_multiple_10', p);
+            if (mod10Stacks > 0 && p.gold % 10 === 0) mult *= (1 + 0.28 * mod10Stacks);
+            const ovrStacks = countPassive('overclock_addict', p);
+            if (ovrStacks > 0 && p.overrideLevel >= 3) mult *= (1 + 0.25 * ovrStacks);
+            const mod5HpStacks = countPassive('last_stand_hp', p);
+            if (mod5HpStacks > 0 && Math.ceil(p.hp) % 5 === 0) mult *= (1 + 0.30 * mod5HpStacks);
+
             return +mult.toFixed(4);
         }
 
@@ -750,7 +966,7 @@
         function updateTimeMachineButton() {
             const btn = document.getElementById('btn-time-machine');
             if (bestStageBeaten > 1) {
-                const startGold = Math.floor(Math.pow(2 * bestStageBeaten + 10, 2));
+                const startGold = Math.floor(Math.pow(2 * bestStageBeaten + 10, 2.25));
                 btn.classList.remove('hidden');
                 btn.innerHTML = `[&lt;&lt;] TIME MACHINE: FLOOR ${bestStageBeaten} (+$${startGold})`;
             } else {
@@ -1029,7 +1245,17 @@
                 hitFlash: 0,
                 burnTimer: 0,
                 burnTickTimer: 0,
-                burnDps: 0
+                burnDps: 0,
+                // Buff / Special Enemy States
+                buffTimer: 0,
+                barrageRemaining: 0,
+                barrageShotTimer: 0,
+                barrageCooldown: 0,
+                shotsFiredCount: 0,
+                dodgeCooldown: 0,
+                deadAlliesNear: 0,
+                enraged: false,
+                parryCooldown: 0
             });
         }
 
@@ -1221,10 +1447,9 @@
             if (state.keys['s'] || state.keys['arrowdown']) dy += 1;
             if (state.keys['a'] || state.keys['arrowleft']) dx -= 1;
             if (state.keys['d'] || state.keys['arrowright']) dx += 1;
-
-            if (dx === 0 && dy === 0) {
-                dx = p.facingX;
-                dy = p.facingY;
+            if (state.joystick.active) {
+                dx += state.joystick.dx;
+                dy += state.joystick.dy;
             }
             const len = Math.hypot(dx, dy) || 1;
             dx /= len;
@@ -1629,7 +1854,7 @@
                 state.dashTrails.push({ x: p.x, y: p.y, timer: 0.24, maxTimer: 0.24 });
 
                 // Dash slice damage (scaled by unified getPlayerDmgMult + Dash Spark passive)
-                const dashBonus = countPassive('dash_nova', p) * 4;
+                const dashBonus = (p.gold === 0 ? countPassive('dash_nova', p) * 18 : 0);
                 const dashSliceDmg = Math.max(1, Math.round((p.dashDmg + dashBonus) * getPlayerDmgMult(p) * 10) / 10);
                 state.enemies.forEach(enemy => {
                     if (!p.dashHitIds.has(enemy.id) && Math.hypot(enemy.x - p.x, enemy.y - p.y) < 1.1) {
@@ -1647,14 +1872,22 @@
                 if (state.keys['s'] || state.keys['arrowdown']) my += 1;
                 if (state.keys['a'] || state.keys['arrowleft']) mx -= 1;
                 if (state.keys['d'] || state.keys['arrowright']) mx += 1;
+                if (state.joystick.active) {
+                    mx += state.joystick.dx;
+                    my += state.joystick.dy;
+                }
 
                 if (mx !== 0 || my !== 0) {
                     const len = Math.hypot(mx, my);
                     mx /= len;
                     my /= len;
+                    if (state.joystick.active) {
+                        p.facingX = mx;
+                        p.facingY = my;
+                    }
 
-                    const richSpeedMult = (countPassive('rich_code', p) > 0 && p.gold >= 20)
-                        ? (1 + 0.10 * countPassive('rich_code', p))
+                    const richSpeedMult = (countPassive('rich_code', p) > 0 && isPrime(p.gold))
+                        ? (1 + 0.25 * countPassive('rich_code', p))
                         : 1.0;
                     const moveX = p.x + mx * p.speed * richSpeedMult * dt;
                     const moveY = p.y + my * p.speed * richSpeedMult * dt;
@@ -1771,7 +2004,22 @@
                     } else {
                         let hit = false;
                         for (const enemy of state.enemies) {
-                            if (Math.hypot(enemy.x - proj.x, enemy.y - proj.y) < 0.7) {
+                            const hitDist = enemy.type === 'KERNEL_TANK' ? 1.05 : 0.7;
+                            if (Math.hypot(enemy.x - proj.x, enemy.y - proj.y) < hitDist) {
+                                // KernelPanic.Tank parries player bullets back!
+                                if (enemy.type === 'KERNEL_TANK' && enemy.parryCooldown <= 0) {
+                                    enemy.parryCooldown = 0.35;
+                                    proj.fromPlayer = false;
+                                    proj.vx = -proj.vx * 1.1;
+                                    proj.vy = -proj.vy * 1.1;
+                                    proj.color = '#fb923c';
+                                    proj.glyph = 'O';
+                                    proj.dmg = Math.max(1, Math.round(proj.dmg * 0.5));
+                                    proj.life = 2.5;
+                                    addFloatingText(enemy.x, enemy.y - 0.8, 'PARRY!', '#f97316');
+                                    hit = false;
+                                    break;
+                                }
                                 damageEnemy(enemy, proj.dmg, proj.color);
                                 hit = true;
                                 break;
@@ -1833,7 +2081,15 @@
             for (let i = state.enemies.length - 1; i >= 0; i--) {
                 const e = state.enemies[i];
                 if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
+                if (e.buffTimer > 0) e.buffTimer = Math.max(0, e.buffTimer - dt);
+                if (e.dodgeCooldown > 0) e.dodgeCooldown = Math.max(0, e.dodgeCooldown - dt);
+                if (e.parryCooldown > 0) e.parryCooldown = Math.max(0, e.parryCooldown - dt);
                 e.aiTimer += dt;
+
+                // Speed & Damage multipliers from Battle Cry (+200%) & Enrage (+100% SPD, +300% DMG)
+                const cryMult = e.buffTimer > 0 ? 3.0 : 1.0;
+                const effSpeed = e.speed * cryMult * (e.enraged ? 2.0 : 1.0);
+                const effDmg = e.dmg * cryMult * (e.enraged ? 4.0 : 1.0);
 
                 // Non-stacking Backspace fire burn ticks (3/s for 4s)
                 if (e.burnTimer > 0) {
@@ -1878,34 +2134,34 @@
                 let vx = 0, vy = 0;
 
                 if (e.type === 'SYNTAX_ERR' || e.type === 'TYPE_ERR' || e.type === 'STACK_FRAME') {
-                    vx = nx * e.speed;
-                    vy = ny * e.speed;
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                 } else if (e.type === 'INDENT_ERR') {
                     const perpX = -ny * e.strafeDir;
                     const perpY = nx * e.strafeDir;
                     const wave = Math.sin(e.aiTimer * 5.0) * 0.85;
-                    vx = (nx + perpX * wave) * e.speed;
-                    vy = (ny + perpY * wave) * e.speed;
+                    vx = (nx + perpX * wave) * effSpeed;
+                    vy = (ny + perpY * wave) * effSpeed;
                 } else if (e.type === 'LAMBDA_NODE') {
                     if (dist > 8.5) {
-                        vx = nx * e.speed;
-                        vy = ny * e.speed;
+                        vx = nx * effSpeed;
+                        vy = ny * effSpeed;
                     } else if (dist < 5.5) {
-                        vx = -nx * e.speed * 0.8;
-                        vy = -ny * e.speed * 0.8;
+                        vx = -nx * effSpeed * 0.8;
+                        vy = -ny * effSpeed * 0.8;
                     }
                     if (e.aiTimer >= 2.2) {
                         e.aiTimer = 0;
                         state.projectiles.push({
                             x: e.x, y: e.y,
                             vx: nx * 9.5, vy: ny * 9.5,
-                            dmg: e.dmg, glyph: '-', color: e.color,
+                            dmg: effDmg, glyph: '-', color: e.color,
                             life: 2.5, fromPlayer: false
                         });
                     }
                 } else if (e.type === 'GC_COLLECTOR') {
-                    vx = nx * e.speed;
-                    vy = ny * e.speed;
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                     // Pull @ inward (4.4 pull force within 4.75 tiles)
                     if (!p.isDashing) {
                         const pdx = e.x - p.x;
@@ -1919,17 +2175,17 @@
                         }
                     }
                 } else if (e.type === 'ASYNC_DAEMON') {
-                    e.x += nx * e.speed * dt;
-                    e.y += ny * e.speed * dt;
+                    e.x += nx * effSpeed * dt;
+                    e.y += ny * effSpeed * dt;
                 } else if (e.type === 'RECURSION_ERR') {
-                    vx = nx * e.speed;
-                    vy = ny * e.speed;
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                 } else if (e.type === 'ZERO_DIV') {
-                    vx = nx * e.speed;
-                    vy = ny * e.speed;
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                 } else if (e.type === 'GIL_LOCK') {
-                    vx = nx * e.speed;
-                    vy = ny * e.speed;
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                     if (e.aiTimer >= 2.8) {
                         e.aiTimer = 0;
                         for (let k = 0; k < 8; k++) {
@@ -1937,14 +2193,14 @@
                             state.projectiles.push({
                                 x: e.x, y: e.y,
                                 vx: Math.cos(ang) * 7.5, vy: Math.sin(ang) * 7.5,
-                                dmg: e.dmg, glyph: '#', color: e.color,
+                                dmg: effDmg, glyph: '#', color: e.color,
                                 life: 2.2, fromPlayer: false
                             });
                         }
                     }
                 } else if (e.type === 'SEG_FAULT') {
-                    vx = nx * e.speed;
-                    vy = ny * e.speed;
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                     if (e.aiTimer >= 2.6 && dist > 3.5) {
                         e.aiTimer = 0;
                         const bx = targetX - nx * 2.1;
@@ -1956,9 +2212,65 @@
                             spawnParticles(e.x, e.y, e.color, 6, '!');
                         }
                     }
+                } else if (e.type === 'THREAD_BARRAGE') {
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
+                    // Dash sideways to dodge incoming player bullets (4.5s CD)
+                    if (e.dodgeCooldown <= 0) {
+                        const incoming = state.projectiles.find(pr => pr.fromPlayer && Math.hypot(pr.x - e.x, pr.y - e.y) < 3.6);
+                        if (incoming) {
+                            e.dodgeCooldown = 4.5;
+                            const len = Math.hypot(incoming.vx, incoming.vy) || 1;
+                            const side = Math.random() < 0.5 ? 1 : -1;
+                            const dxDodge = (-incoming.vy / len) * side * 2.4;
+                            const dyDodge = (incoming.vx / len) * side * 2.4;
+                            if (canMoveTo(e.x + dxDodge, e.y + dyDodge, false)) {
+                                spawnParticles(e.x, e.y, '#a3e635', 6, '~');
+                                e.x += dxDodge;
+                                e.y += dyDodge;
+                                addFloatingText(e.x, e.y - 0.6, 'DODGE!', '#a3e635');
+                            }
+                        }
+                    }
+                    // Barrage of 8 shots within 0.5s, 2.0s CD
+                    if (e.barrageCooldown > 0) e.barrageCooldown -= dt;
+                    if (e.barrageRemaining <= 0 && e.barrageCooldown <= 0 && dist < 16) {
+                        e.barrageRemaining = 8;
+                        e.barrageShotTimer = 0;
+                        e.barrageCooldown = 2.0;
+                    }
+                    if (e.barrageRemaining > 0) {
+                        e.barrageShotTimer -= dt;
+                        if (e.barrageShotTimer <= 0) {
+                            e.barrageShotTimer = 0.5 / 8;
+                            e.barrageRemaining--;
+                            e.shotsFiredCount++;
+                            const spread = (Math.random() - 0.5) * 0.14;
+                            const ang = Math.atan2(ny, nx) + spread;
+                            state.projectiles.push({
+                                x: e.x, y: e.y,
+                                vx: Math.cos(ang) * 12.5, vy: Math.sin(ang) * 12.5,
+                                dmg: effDmg, glyph: 'w', color: '#a3e635',
+                                life: 2.4, fromPlayer: false
+                            });
+                            // Every 4th shot: Battle Cry all enemies in 21-tile radius (+200% SPD & DMG for 2.5s)
+                            if (e.shotsFiredCount % 4 === 0) {
+                                addFloatingText(e.x, e.y - 0.9, 'BATTLE CRY!', '#bef264');
+                                spawnParticles(e.x, e.y, '#bef264', 10, '!');
+                                state.enemies.forEach(allyEnemy => {
+                                    if (Math.hypot(allyEnemy.x - e.x, allyEnemy.y - e.y) <= 21) {
+                                        allyEnemy.buffTimer = Math.max(allyEnemy.buffTimer || 0, 2.5);
+                                    }
+                                });
+                            }
+                        }
+                    }
+                } else if (e.type === 'KERNEL_TANK') {
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                 } else if (e.isBoss) {
-                    vx = nx * e.speed;
-                    vy = ny * e.speed;
+                    vx = nx * effSpeed;
+                    vy = ny * effSpeed;
                     if (e.aiTimer >= 1.9) {
                         e.aiTimer = 0;
                         const baseAng = Math.atan2(ny, nx);
@@ -1967,7 +2279,7 @@
                                 x: e.x, y: e.y,
                                 vx: Math.cos(baseAng + offset) * 10.5,
                                 vy: Math.sin(baseAng + offset) * 10.5,
-                                dmg: e.dmg, glyph: '*', color: '#ef4444',
+                                dmg: effDmg, glyph: '*', color: '#ef4444',
                                 life: 2.8, fromPlayer: false
                             });
                         });
@@ -1982,12 +2294,12 @@
                 }
 
                 // Melee contact damage (against allied 'T' or player '@')
-                const hitRadius = e.isBoss ? 0.92 : 0.64;
+                const hitRadius = (e.isBoss || e.type === 'KERNEL_TANK') ? 0.96 : 0.64;
                 if (targetAlly && dist < hitRadius) {
                     if (e.aiTimer >= 0.75) {
                         e.aiTimer = 0;
-                        targetAlly.hp -= e.dmg;
-                        addFloatingText(targetAlly.x, targetAlly.y - 0.4, `-${e.dmg}`, '#f87171');
+                        targetAlly.hp -= effDmg;
+                        addFloatingText(targetAlly.x, targetAlly.y - 0.4, `-${effDmg}`, '#f87171');
                         if (targetAlly.hp <= 0) {
                             const aIdx = state.allies.indexOf(targetAlly);
                             if (aIdx !== -1) state.allies.splice(aIdx, 1);
@@ -1995,7 +2307,7 @@
                         }
                     }
                 } else if (!targetAlly && !p.isDashing && dist < hitRadius && p.invulnTimer <= 0) {
-                    hurtPlayer(e.dmg, `Hit by [${e.glyph}] ${e.name}!`);
+                    hurtPlayer(effDmg, `Hit by [${e.glyph}] ${e.name}!`);
                 }
             }
         }
@@ -2071,6 +2383,19 @@
 
         function damageEnemy(enemy, amount, color) {
             if (!enemy || enemy.hp <= 0) return;
+            // Enraged KernelPanic.Tank covers ALL damage for allies in 21-tile radius
+            if (enemy.type !== 'KERNEL_TANK') {
+                const protector = state.enemies.find(other =>
+                    other !== enemy &&
+                    other.type === 'KERNEL_TANK' &&
+                    other.enraged &&
+                    Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 21
+                );
+                if (protector) {
+                    addFloatingText(enemy.x, enemy.y - 0.5, 'COVERED!', '#f97316');
+                    enemy = protector;
+                }
+            }
             enemy.hp -= amount;
             enemy.hitFlash = 0.14;
             const displayAmt = Number.isInteger(amount) ? amount : amount.toFixed(1);
@@ -2084,9 +2409,22 @@
                 if (idx !== -1) state.enemies.splice(idx, 1);
                 state.kills++;
 
+                // Notify nearby KernelPanic.Tank enemies of ally death (Enrage at 7 deaths in 21 tiles)
+                state.enemies.forEach(other => {
+                    if (other.type === 'KERNEL_TANK' && !other.enraged && Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 21) {
+                        other.deadAlliesNear++;
+                        if (other.deadAlliesNear >= 7) {
+                            other.enraged = true;
+                            addFloatingText(other.x, other.y - 1.0, 'ENRAGED!!', '#ef4444');
+                            triggerShake(0.3, 9);
+                            setLog('[!] KernelPanic.Tank [O] ENRAGED! (+100% SPD, +300% DMG, Covering Allies!)');
+                        }
+                    }
+                });
+
                 const bloodStacks = countPassive('blood_cache', state.player);
-                if (bloodStacks > 0 && state.kills % 10 === 0 && state.player.hp < state.player.maxHp) {
-                    const healAmt = Math.min(state.player.maxHp - state.player.hp, bloodStacks);
+                if (bloodStacks > 0 && state.kills % 13 === 0 && state.player.hp < state.player.maxHp) {
+                    const healAmt = Math.min(state.player.maxHp - state.player.hp, bloodStacks * 3);
                     state.player.hp += healAmt;
                     addFloatingText(state.player.x, state.player.y - 0.7, `+${healAmt} HP`, '#fb7185');
                 }
@@ -2508,9 +2846,9 @@
                     ctx.stroke();
                 }
 
-                ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : e.color;
-                if (e.isBoss) {
-                    ctx.font = `800 ${Math.floor(tileSize * 1.15)}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = e.hitFlash > 0 ? '#ffffff' : (e.enraged ? '#ef4444' : (e.buffTimer > 0 ? '#bef264' : e.color));
+                if (e.isBoss || e.type === 'KERNEL_TANK') {
+                    ctx.font = `800 ${Math.floor(tileSize * (e.type === 'KERNEL_TANK' ? 1.4 : 1.15))}px "JetBrains Mono", monospace`;
                 }
                 ctx.fillText(e.glyph, sx, sy);
                 ctx.font = `700 ${Math.floor(tileSize * 0.78)}px "JetBrains Mono", monospace`;
@@ -2724,7 +3062,7 @@
 
             if (useTimeMachine && bestStageBeaten > 1) {
                 state.floor = bestStageBeaten;
-                const startGold = Math.floor(Math.pow(2 * bestStageBeaten + 10, 2));
+                const startGold = Math.floor(Math.pow(2 * bestStageBeaten + 10, 2.25));
                 state.player.gold = startGold;
                 state.totalGoldEarned = startGold;
                 updateHUD();
@@ -2738,15 +3076,18 @@
         function toggleMobileMode() {
             state.mobileMode = !state.mobileMode;
             const btn = document.getElementById('btn-mobile-toggle');
-            const dpad = document.getElementById('mobile-dpad');
             if (state.mobileMode) {
                 btn.textContent = '[📱] MOBILE: ON';
                 btn.classList.add('border-emerald-400', 'bg-emerald-950/60');
-                dpad.classList.remove('sm:hidden');
+                document.body.classList.add('mobile-mode');
+                document.getElementById('floor-banner').classList.add('hidden');
             } else {
                 btn.textContent = '[📱] MOBILE: OFF';
                 btn.classList.remove('border-emerald-400', 'bg-emerald-950/60');
-                dpad.classList.add('sm:hidden');
+                document.body.classList.remove('mobile-mode');
+                state.joystick.active = false;
+                state.joystick.dx = 0;
+                state.joystick.dy = 0;
             }
         }
 
@@ -2774,18 +3115,67 @@
         document.getElementById('btn-fire').onclick = () => { if (state.mode === 'PLAYING') usePrimaryWeapon(); };
         document.getElementById('btn-sec').onclick = () => { if (state.mode === 'PLAYING') useSecondaryWeapon(); };
 
-        // Mobile D-Pad touch bindings
-        const bindHold = (id, keyName) => {
-            const el = document.getElementById(id);
-            el.addEventListener('touchstart', (e) => { e.preventDefault(); state.keys[keyName] = true; });
-            el.addEventListener('touchend', (e) => { e.preventDefault(); state.keys[keyName] = false; });
-            el.addEventListener('mousedown', () => { state.keys[keyName] = true; });
-            el.addEventListener('mouseup', () => { state.keys[keyName] = false; });
-        };
-        bindHold('btn-m-up', 'w');
-        bindHold('btn-m-down', 's');
-        bindHold('btn-m-left', 'a');
-        bindHold('btn-m-right', 'd');
+        // Mobile Joystick & Floating Action Buttons
+        const joyZone = document.getElementById('joystick-zone');
+        const joyKnob = document.getElementById('joystick-knob');
+        let joyTouchId = null;
+
+        function updateJoystick(clientX, clientY) {
+            const rect = joyZone.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const maxR = rect.width / 2 - 18;
+            let dx = clientX - cx;
+            let dy = clientY - cy;
+            const dist = Math.hypot(dx, dy);
+            if (dist > maxR) {
+                dx = (dx / dist) * maxR;
+                dy = (dy / dist) * maxR;
+            }
+            joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+            state.joystick.dx = dx / maxR;
+            state.joystick.dy = dy / maxR;
+            state.joystick.active = dist > 6;
+        }
+
+        function resetJoystick() {
+            joyTouchId = null;
+            state.joystick.active = false;
+            state.joystick.dx = 0;
+            state.joystick.dy = 0;
+            joyKnob.style.transform = 'translate(-50%, -50%)';
+        }
+
+        joyZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const t = e.changedTouches[0];
+            joyTouchId = t.identifier;
+            updateJoystick(t.clientX, t.clientY);
+        });
+        joyZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            for (const t of e.changedTouches) {
+                if (t.identifier === joyTouchId) {
+                    updateJoystick(t.clientX, t.clientY);
+                    break;
+                }
+            }
+        });
+        joyZone.addEventListener('touchend', (e) => {
+            for (const t of e.changedTouches) {
+                if (t.identifier === joyTouchId) {
+                    resetJoystick();
+                    break;
+                }
+            }
+        });
+        joyZone.addEventListener('touchcancel', resetJoystick);
+
+        document.getElementById('btn-mj-dash').addEventListener('touchstart', (e) => { e.preventDefault(); if (state.mode === 'PLAYING') triggerDash(); });
+        document.getElementById('btn-mj-fire').addEventListener('touchstart', (e) => { e.preventDefault(); state.mouse.primDown = true; if (state.mode === 'PLAYING') usePrimaryWeapon(); });
+        document.getElementById('btn-mj-fire').addEventListener('touchend', () => { state.mouse.primDown = false; });
+        document.getElementById('btn-mj-sec').addEventListener('touchstart', (e) => { e.preventDefault(); state.mouse.secDown = true; if (state.mode === 'PLAYING') useSecondaryWeapon(); });
+        document.getElementById('btn-mj-sec').addEventListener('touchend', () => { state.mouse.secDown = false; });
 
         // Main Animation Loop
         let lastTime = 0;
