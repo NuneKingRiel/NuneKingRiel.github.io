@@ -1255,6 +1255,7 @@
                 dodgeCooldown: 0,
                 deadAlliesNear: 0,
                 enraged: false,
+                enrageInvulnTimer: 0,
                 parryCooldown: 0
             });
         }
@@ -2084,6 +2085,7 @@
                 if (e.buffTimer > 0) e.buffTimer = Math.max(0, e.buffTimer - dt);
                 if (e.dodgeCooldown > 0) e.dodgeCooldown = Math.max(0, e.dodgeCooldown - dt);
                 if (e.parryCooldown > 0) e.parryCooldown = Math.max(0, e.parryCooldown - dt);
+                if (e.enrageInvulnTimer > 0) e.enrageInvulnTimer = Math.max(0, e.enrageInvulnTimer - dt);
                 e.aiTimer += dt;
 
                 // Speed & Damage multipliers from Battle Cry (+200%) & Enrage (+100% SPD, +300% DMG)
@@ -2383,7 +2385,7 @@
 
         function damageEnemy(enemy, amount, color) {
             if (!enemy || enemy.hp <= 0) return;
-            // Enraged KernelPanic.Tank covers ALL damage for allies in 21-tile radius
+            // Enraged KernelPanic.Tank covers ALL damage for allies in 21-tile radius (takes 75% less absorbed DMG)
             if (enemy.type !== 'KERNEL_TANK') {
                 const protector = state.enemies.find(other =>
                     other !== enemy &&
@@ -2394,7 +2396,12 @@
                 if (protector) {
                     addFloatingText(enemy.x, enemy.y - 0.5, 'COVERED!', '#f97316');
                     enemy = protector;
+                    amount = Math.max(0.1, +(amount * 0.25).toFixed(2));
                 }
+            }
+            if (enemy.enrageInvulnTimer > 0) {
+                addFloatingText(enemy.x, enemy.y - 0.6, 'INVULN!', '#fef08a');
+                return;
             }
             enemy.hp -= amount;
             enemy.hitFlash = 0.14;
@@ -2415,9 +2422,10 @@
                         other.deadAlliesNear++;
                         if (other.deadAlliesNear >= 7) {
                             other.enraged = true;
+                            other.enrageInvulnTimer = 1.0;
                             addFloatingText(other.x, other.y - 1.0, 'ENRAGED!!', '#ef4444');
                             triggerShake(0.3, 9);
-                            setLog('[!] KernelPanic.Tank [O] ENRAGED! (+100% SPD, +300% DMG, Covering Allies!)');
+                            setLog('[!] KernelPanic.Tank [O] ENRAGED! (1s Invuln, +100% SPD, +300% DMG, Absorbs DMG @ 75%DR!)');
                         }
                     }
                 });
