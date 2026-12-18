@@ -281,9 +281,12 @@
                         <button id="btn-start-game" class="btn-glyph flex-1 py-3 rounded-lg font-extrabold text-sm border-cyan-400 text-cyan-300">
                             [&gt;] INITIALIZE RUN (FLOOR 1)
                         </button>
-                        <button id="btn-time-machine" class="hidden btn-glyph flex-1 py-3 rounded-lg font-extrabold text-sm border-amber-400 text-amber-300">
-                            [&lt;&lt;] TIME MACHINE
-                        </button>
+                        <div id="time-machine-wrap" class="hidden flex-1 flex items-center gap-1.5">
+                            <input id="input-time-machine-stage" type="number" min="1" placeholder="F#" class="w-20 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-3 text-center text-sm font-extrabold text-amber-300 focus:outline-none focus:border-amber-400" title="Enter a beaten stage number">
+                            <button id="btn-time-machine" class="btn-glyph flex-1 py-3 rounded-lg font-extrabold text-sm border-amber-400 text-amber-300">
+                                [&lt;&lt;] TIME MACHINE
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -458,10 +461,10 @@
                 glyph: '[><]',
                 name: 'Quick Melee',
                 color: '#c084fc',
-                cd: 4.0,
+                cd: 2.0,
                 radius: 2.0,
-                statLine: 'AoE Execute (2t) | Parry | 4.0s CD',
-                desc: 'Unleashes a 2.0-tile AoE shockwave: executes all normal enemies, deals 15 AoE DMG + knockback to Bosses, and parries bullets.'
+                statLine: 'AoE Execute (2t) | INF Parry | 2.0s CD',
+                desc: '2.0-tile AoE shockwave: executes normal enemies, deals 15 DMG + KB to Bosses, resets CD on 3+ hits, and parries bullets for INF DMG.'
             },
             pewpew: {
                 id: 'pewpew',
@@ -472,9 +475,9 @@
                 fireCd: 0.05,
                 reloadCd: 4.0,
                 baseAmmo: 10,
-                maxCap: 30,
-                statLine: '2 DMG | 0.05s Auto | 10 Ammo',
-                desc: 'Hold [E] or Right-Click to auto-fire rapid bolts. +1 max ammo per stage (up to 30), 4.0s reload.'
+                maxCap: 50,
+                statLine: '2 DMG | 0.05s Auto | 10 Ammo (50 cap)',
+                desc: 'Hold [E] or Right-Click to auto-fire rapid bolts. +2 max ammo per stage (up to 50), 4.0s reload.'
             },
             backspace: {
                 id: 'backspace',
@@ -483,9 +486,9 @@
                 color: '#f97316',
                 cd: 6.0,
                 burnDps: 3,
-                burnDuration: 4.0,
-                statLine: 'Pierce All | 3/s Burn (4s) | 6.0s CD',
-                desc: 'Fires a large, slow-moving [<-] wave that pierces everything, inflicting non-stacking 3/s burn DMG for 4s.'
+                burnDuration: Infinity,
+                statLine: 'Pierce All | INF Burn (3/s) | 6.0s CD',
+                desc: 'Fires a large, slow [<-] wave that pierces everything, inflicting infinite 3/s burn. Re-hits make burn tick 20% faster.'
             },
             necro: {
                 id: 'necro',
@@ -493,8 +496,8 @@
                 name: 'Necro',
                 color: '#10b981',
                 cd: 15.0,
-                statLine: 'Summon Allied T (150% Stage) | 15.0s CD',
-                desc: 'Raises an allied [T] TypeError construct with 150% of the current stage\'s TypeError stats to fight for @.'
+                statLine: 'Summon Allied T (150%) | 15s (-0.5/F, min 10s)',
+                desc: 'Raises an allied [T] TypeError construct (150% current stage stats). Kills turn into [t] (25%). CD -0.5s/stage (min 10s).'
             }
         };
 
@@ -565,7 +568,7 @@
                 baseDmg: 2,
                 speed: 1.5,
                 gold: 6,
-                desc: 'Emits a strong memory-compaction gravity well pulling @ inward.'
+                desc: 'Emits a memory-compaction gravity well pulling @ inward (4.75-tile radius).'
             },
             ASYNC_DAEMON: {
                 type: 'ASYNC_DAEMON',
@@ -656,7 +659,7 @@
                 baseDmg: 1,
                 speed: 2.35,
                 gold: 16,
-                desc: 'Rare! Fires 8 shots in 0.5s (2s CD), dashes to dodge bullets (4.5s CD), and every 4th shot Battle Cries enemies within 21 tiles (+200% SPD/DMG for 2.5s).'
+                desc: 'Rare! Fires 8 shots in 0.5s (2s CD), dashes to dodge bullets (4.5s CD), and after 4 hits on @ Battle Cries enemies within 21 tiles (+200% SPD/DMG for 2.5s).'
             },
             KERNEL_TANK: {
                 type: 'KERNEL_TANK',
@@ -669,7 +672,7 @@
                 baseDmg: 10,
                 speed: 0.95,
                 gold: 22,
-                desc: 'Very Rare! Huge & slow, parries player bullets. After 7 ally deaths within 21 tiles, ENRAGES (+100% SPD, +300% DMG, covers all ally damage in 21 tiles).'
+                desc: 'Very Rare! Huge & slow, parries player bullets. After 7 ally deaths within 21 tiles, ENRAGES (1s invuln, +100% SPD, +300% DMG, covers all ally damage in 7 tiles at 75% less dmg).'
             },
             BOSS_SYS_EXIT: {
                 type: 'BOSS_SYS_EXIT',
@@ -878,12 +881,10 @@
                 facingX: 1,
                 facingY: 0,
                 invulnTimer: 0,
-                // Permanent Damage Multiplier + Temporary Overriding Machine Level
                 baseDmgMult: 1.0,
                 overrideLevel: 0,
                 dmgUpgradesThisFloor: 0,
                 hpUpgradesThisFloor: 0,
-                // Dash (1 charge, 2.5s base CD, invincible while dashing)
                 dashCharges: 1,
                 maxDashCharges: 1,
                 dashCooldown: 2.5,
@@ -897,7 +898,6 @@
                 dashVx: 0,
                 dashVy: 0,
                 dashHitIds: new Set(),
-                // Primary Weapon
                 weaponId: w.id,
                 weaponCd: w.cd,
                 weaponTimer: 0,
@@ -905,7 +905,6 @@
                 weaponMaxAmmo: w.maxAmmo || 0,
                 cdUpgradesThisFloor: 0,
                 cdUpgradesTotal: 0,
-                // Secondary Weapon
                 secId: sec.id,
                 secTimer: 0,
                 secAmmo: sec.baseAmmo || 0,
@@ -964,13 +963,21 @@
         // 4. PRE-GAME LOADOUT UI & TIME MACHINE
         // ==========================================
         function updateTimeMachineButton() {
+            const wrap = document.getElementById('time-machine-wrap');
             const btn = document.getElementById('btn-time-machine');
+            const inputEl = document.getElementById('input-time-machine-stage');
+            if (!wrap || !btn || !inputEl) return;
+
             if (bestStageBeaten > 1) {
-                const startGold = Math.floor(Math.pow(2 * bestStageBeaten + 10, 2.25));
-                btn.classList.remove('hidden');
-                btn.innerHTML = `[&lt;&lt;] TIME MACHINE: FLOOR ${bestStageBeaten} (+$${startGold})`;
+                wrap.classList.remove('hidden');
+                inputEl.min = 1;
+                inputEl.max = bestStageBeaten;
+                if (!inputEl.value) inputEl.value = bestStageBeaten;
+                const chosen = Math.max(1, Math.min(bestStageBeaten, parseInt(inputEl.value, 10) || bestStageBeaten));
+                const startGold = Math.floor(Math.pow(2 * chosen + 10, 2.25));
+                btn.innerHTML = `[&lt;&lt;] WARP F${chosen} (+$${startGold})`;
             } else {
-                btn.classList.add('hidden');
+                wrap.classList.add('hidden');
             }
         }
 
@@ -1050,11 +1057,10 @@
             p.cdUpgradesThisFloor = 0;
             p.dmgUpgradesThisFloor = 0;
             p.hpUpgradesThisFloor = 0;
-            // Overriding Machine buff persists into the next floor (resets after the stage is cleared)
 
             if (p.secId === 'pewpew') {
                 const sec = SECONDARY_CATALOG.pewpew;
-                p.secMaxAmmo = Math.min(sec.maxCap, sec.baseAmmo + (floorNum - 1));
+                p.secMaxAmmo = Math.min(sec.maxCap, sec.baseAmmo + (floorNum - 1) * 2);
                 p.secAmmo = p.secMaxAmmo;
                 p.secReloading = false;
                 p.secReloadTimer = 0;
@@ -1219,7 +1225,6 @@
         function spawnEnemy(typeKey, x, y, floorNum) {
             const def = ENEMY_CATALOG[typeKey];
             const isBoss = typeKey === 'BOSS_SYS_EXIT';
-            // 10% stronger per stage; Bosses are 50% stronger on top
             const stageScale = Math.pow(1.10, floorNum - 1);
             const bossMult = isBoss ? 1.5 : 1.0;
 
@@ -1246,12 +1251,13 @@
                 burnTimer: 0,
                 burnTickTimer: 0,
                 burnDps: 0,
-                // Buff / Special Enemy States
+                burnHits: 0,
+                burnSpeed: 1.0,
                 buffTimer: 0,
                 barrageRemaining: 0,
                 barrageShotTimer: 0,
                 barrageCooldown: 0,
-                shotsFiredCount: 0,
+                hitsOnPlayer: 0,
                 dodgeCooldown: 0,
                 deadAlliesNear: 0,
                 enraged: false,
@@ -1544,7 +1550,6 @@
             hitTargets.forEach(target => {
                 damageEnemy(target, dmg, '#f472b6');
                 spawnParticles(target.x, target.y, '#f472b6', 8, '*');
-                // Visual 1.5-tile AoE shockwave ring on each beam impact
                 state.slashes.push({
                     x: target.x,
                     y: target.y,
@@ -1556,7 +1561,6 @@
                     isRing: true,
                     color: '#f472b6'
                 });
-                // AoE shockwave explosion (1.5-tile radius) for 25% DMG
                 [...state.enemies].forEach(other => {
                     if (other !== target && Math.hypot(other.x - target.x, other.y - target.y) <= 1.5) {
                         damageEnemy(other, splashDmg, '#f9a8d4');
@@ -1616,7 +1620,6 @@
                 color: '#22d3ee'
             });
 
-            // Parry enemy bullets back like Quick Melee
             let parried = 0;
             state.projectiles.forEach(proj => {
                 if (!proj.fromPlayer && (
@@ -1671,7 +1674,7 @@
                     color: '#c084fc'
                 });
 
-                // Parry enemy bullets in 1.2-tile radius
+                // Parry enemy bullets with INFINITY damage
                 let parried = 0;
                 state.projectiles.forEach(proj => {
                     if (!proj.fromPlayer && Math.hypot(proj.x - p.x, proj.y - p.y) <= sec.radius + 0.35) {
@@ -1680,16 +1683,15 @@
                         proj.color = '#c084fc';
                         proj.vx = p.facingX * 20;
                         proj.vy = p.facingY * 20;
-                        proj.dmg = Math.round(proj.dmg * 3 * getPlayerDmgMult(p));
+                        proj.dmg = Infinity;
                         proj.life = 2.5;
                         parried++;
                     }
                 });
                 if (parried > 0) {
-                    addFloatingText(p.x, p.y - 0.8, `PARRY x${parried}!`, '#e879f9');
+                    addFloatingText(p.x, p.y - 0.8, `INF PARRY x${parried}!`, '#e879f9');
                 }
 
-                // AoE Execute normal enemies in 1.2t; deal 15 * dmgMult AoE DMG + heavy knockback to Boss
                 // AoE Execute normal enemies in 2.0t; deal 15 * dmgMult AoE DMG + heavy knockback to Boss
                 const bossCleaveDmg = Math.max(1, Math.round(15 * getPlayerDmgMult(p) * 10) / 10);
                 let executed = 0;
@@ -1712,6 +1714,11 @@
                         executed++;
                     }
                 });
+                // Instant CD reset if Quick Melee hits 3+ enemies at once
+                if (targetsInAoe.length >= 3) {
+                    p.secTimer = 0;
+                    addFloatingText(p.x, p.y - 1.1, 'CD RESET!', '#34d399');
+                }
                 if (executed > 0) setLog(`[><] Quick Melee AoE executed ${executed} hostile(s)!`);
             } else if (p.secId === 'pewpew') {
                 if (p.secReloading || p.secTimer > 0) return;
@@ -1767,7 +1774,7 @@
             } else if (p.secId === 'necro') {
                 if (p.secTimer > 0) return;
                 const sec = SECONDARY_CATALOG.necro;
-                p.secTimer = sec.cd;
+                p.secTimer = Math.max(10.0, sec.cd - (state.floor - 1) * 0.5);
 
                 const tDef = ENEMY_CATALOG.TYPE_ERR;
                 const stageScale = Math.pow(1.10, state.floor - 1);
@@ -1815,7 +1822,6 @@
             if (p.weaponTimer > 0) p.weaponTimer = Math.max(0, p.weaponTimer - dt);
             if (p.secTimer > 0) p.secTimer = Math.max(0, p.secTimer - dt);
 
-            // Secondary reload timer (Pew Pew)
             if (p.secReloading) {
                 p.secReloadTimer -= dt;
                 if (p.secReloadTimer <= 0) {
@@ -1826,7 +1832,6 @@
                 }
             }
 
-            // Hold-to-auto-fire for Greedy Gun (Primary) and Pew Pew (Secondary)
             if (p.weaponId === 'greedygun' && (state.keys['f'] || state.mouse.primDown)) {
                 usePrimaryWeapon();
             }
@@ -1834,7 +1839,6 @@
                 useSecondaryWeapon();
             }
 
-            // Dash Recharge (Base 2.5s)
             if (p.dashCharges < p.maxDashCharges) {
                 p.dashRechargeTimer += dt;
                 if (p.dashRechargeTimer >= p.dashCooldown) {
@@ -1843,7 +1847,6 @@
                 }
             }
 
-            // Player Movement or Invincible Dash
             if (p.isDashing) {
                 p.dashTimer -= dt;
                 const nextX = p.x + p.dashVx * dt;
@@ -1854,7 +1857,6 @@
 
                 state.dashTrails.push({ x: p.x, y: p.y, timer: 0.24, maxTimer: 0.24 });
 
-                // Dash slice damage (scaled by unified getPlayerDmgMult + Dash Spark passive)
                 const dashBonus = (p.gold === 0 ? countPassive('dash_nova', p) * 18 : 0);
                 const dashSliceDmg = Math.max(1, Math.round((p.dashDmg + dashBonus) * getPlayerDmgMult(p) * 10) / 10);
                 state.enemies.forEach(enemy => {
@@ -1898,11 +1900,9 @@
                 }
             }
 
-            // Smooth camera follow centered on @
             state.camera.x += (p.x - state.camera.x) * Math.min(1, dt * 12);
             state.camera.y += (p.y - state.camera.y) * Math.min(1, dt * 12);
 
-            // Tile Hazards ('^' spikes) & Exit ('>')
             const tileX = Math.floor(p.x);
             const tileY = Math.floor(p.y);
             const currentTile = state.map[tileY]?.[tileX];
@@ -1917,14 +1917,12 @@
                         addFloatingText(p.x, p.y - 0.7, 'EXIT LOCKED: KILL [B]!', '#ef4444');
                     }
                 } else {
-                    // Reset Overriding Machine buff AFTER clearing the floor
                     p.overrideLevel = 0;
                     openPassiveDraftThenShop();
                     return;
                 }
             }
 
-            // Collect '$' Currency
             for (let i = state.goldItems.length - 1; i >= 0; i--) {
                 const g = state.goldItems[i];
                 g.bob += dt * 4;
@@ -1948,7 +1946,6 @@
                 }
             }
 
-            // Collect '+' Health Nodes
             for (let i = state.healthItems.length - 1; i >= 0; i--) {
                 const h = state.healthItems[i];
                 if (Math.hypot(h.x - p.x, h.y - p.y) < 0.75) {
@@ -1961,7 +1958,6 @@
                 }
             }
 
-            // Timebombs countdown
             for (let i = state.bombs.length - 1; i >= 0; i--) {
                 const b = state.bombs[i];
                 b.timer -= dt;
@@ -1971,13 +1967,9 @@
                 }
             }
 
-            // Update Enemies
             updateEnemies(dt);
-
-            // Update Allied Summons (Necro)
             updateAllies(dt);
 
-            // Update Projectiles
             for (let i = state.projectiles.length - 1; i >= 0; i--) {
                 const proj = state.projectiles[i];
                 proj.x += proj.vx * dt;
@@ -1995,11 +1987,18 @@
                             if (Math.hypot(enemy.x - proj.x, enemy.y - proj.y) < 1.35) {
                                 if (!proj.hitIds.has(enemy.id)) {
                                     proj.hitIds.add(enemy.id);
-                                    addFloatingText(enemy.x, enemy.y - 0.55, 'IGNITED!', '#f97316');
+                                    enemy.burnHits = (enemy.burnHits || 0) + 1;
+                                    enemy.burnTimer = Infinity;
+                                    if (enemy.burnHits === 1) {
+                                        enemy.burnSpeed = 1.0;
+                                        enemy.burnTickTimer = 0;
+                                        addFloatingText(enemy.x, enemy.y - 0.55, 'INF BURN!', '#f97316');
+                                    } else {
+                                        enemy.burnSpeed = (enemy.burnSpeed || 1.0) * 1.2;
+                                        addFloatingText(enemy.x, enemy.y - 0.55, `BURN x${enemy.burnSpeed.toFixed(1)}`, '#fb923c');
+                                    }
+                                    enemy.burnDps = Math.max(enemy.burnDps || 0, proj.dmg);
                                 }
-                                // Refresh non-stacking burn (3/s for 4s)
-                                enemy.burnTimer = proj.burnDuration;
-                                enemy.burnDps = Math.max(enemy.burnDps || 0, proj.dmg);
                             }
                         }
                     } else {
@@ -2007,7 +2006,6 @@
                         for (const enemy of state.enemies) {
                             const hitDist = enemy.type === 'KERNEL_TANK' ? 1.05 : 0.7;
                             if (Math.hypot(enemy.x - proj.x, enemy.y - proj.y) < hitDist) {
-                                // KernelPanic.Tank parries player bullets back!
                                 if (enemy.type === 'KERNEL_TANK' && enemy.parryCooldown <= 0) {
                                     enemy.parryCooldown = 0.35;
                                     proj.fromPlayer = false;
@@ -2029,10 +2027,9 @@
                         if (hit) state.projectiles.splice(i, 1);
                     }
                 } else if (!p.isDashing && Math.hypot(p.x - proj.x, p.y - proj.y) < 0.58) {
-                    hurtPlayer(proj.dmg, 'Hit by runtime projectile!');
+                    hurtPlayer(proj.dmg, 'Hit by runtime projectile!', proj.sourceEnemy || null);
                     state.projectiles.splice(i, 1);
                 } else {
-                    // Allied 'T' and 't' can also take damage from enemy projectiles
                     let hitAlly = false;
                     for (let a = state.allies.length - 1; a >= 0; a--) {
                         const ally = state.allies[a];
@@ -2051,7 +2048,6 @@
                 }
             }
 
-            // Visual FX decay
             state.beams.forEach(b => b.timer -= dt);
             state.beams = state.beams.filter(b => b.timer > 0);
 
@@ -2088,28 +2084,20 @@
                 if (e.enrageInvulnTimer > 0) e.enrageInvulnTimer = Math.max(0, e.enrageInvulnTimer - dt);
                 e.aiTimer += dt;
 
-                // Speed & Damage multipliers from Battle Cry (+200%) & Enrage (+100% SPD, +300% DMG)
                 const cryMult = e.buffTimer > 0 ? 3.0 : 1.0;
                 const effSpeed = e.speed * cryMult * (e.enraged ? 2.0 : 1.0);
                 const effDmg = e.dmg * cryMult * (e.enraged ? 4.0 : 1.0);
 
-                // Non-stacking Backspace fire burn ticks (3/s for 4s)
+                // Infinite Backspace burn tick (speeds up 20% per re-hit)
                 if (e.burnTimer > 0) {
-                    e.burnTimer -= dt;
-                    e.burnTickTimer += dt;
+                    e.burnTickTimer += dt * (e.burnSpeed || 1.0);
                     if (e.burnTickTimer >= 1.0) {
                         e.burnTickTimer -= 1.0;
                         damageEnemy(e, e.burnDps, '#f97316');
                         if (e.hp <= 0) continue;
                     }
-                    if (e.burnTimer <= 0) {
-                        e.burnTimer = 0;
-                        e.burnTickTimer = 0;
-                        e.burnDps = 0;
-                    }
                 }
 
-                // Target nearest allied 'T' if closer than player, otherwise target player '@'
                 let targetX = p.x;
                 let targetY = p.y;
                 let targetAlly = null;
@@ -2164,7 +2152,6 @@
                 } else if (e.type === 'GC_COLLECTOR') {
                     vx = nx * effSpeed;
                     vy = ny * effSpeed;
-                    // Pull @ inward (4.4 pull force within 4.75 tiles)
                     if (!p.isDashing) {
                         const pdx = e.x - p.x;
                         const pdy = e.y - p.y;
@@ -2217,7 +2204,6 @@
                 } else if (e.type === 'THREAD_BARRAGE') {
                     vx = nx * effSpeed;
                     vy = ny * effSpeed;
-                    // Dash sideways to dodge incoming player bullets (4.5s CD)
                     if (e.dodgeCooldown <= 0) {
                         const incoming = state.projectiles.find(pr => pr.fromPlayer && Math.hypot(pr.x - e.x, pr.y - e.y) < 3.6);
                         if (incoming) {
@@ -2234,7 +2220,6 @@
                             }
                         }
                     }
-                    // Barrage of 8 shots within 0.5s, 2.0s CD
                     if (e.barrageCooldown > 0) e.barrageCooldown -= dt;
                     if (e.barrageRemaining <= 0 && e.barrageCooldown <= 0 && dist < 16) {
                         e.barrageRemaining = 8;
@@ -2246,25 +2231,15 @@
                         if (e.barrageShotTimer <= 0) {
                             e.barrageShotTimer = 0.5 / 8;
                             e.barrageRemaining--;
-                            e.shotsFiredCount++;
                             const spread = (Math.random() - 0.5) * 0.14;
                             const ang = Math.atan2(ny, nx) + spread;
                             state.projectiles.push({
                                 x: e.x, y: e.y,
                                 vx: Math.cos(ang) * 12.5, vy: Math.sin(ang) * 12.5,
                                 dmg: effDmg, glyph: 'w', color: '#a3e635',
-                                life: 2.4, fromPlayer: false
+                                life: 2.4, fromPlayer: false,
+                                sourceEnemy: e
                             });
-                            // Every 4th shot: Battle Cry all enemies in 21-tile radius (+200% SPD & DMG for 2.5s)
-                            if (e.shotsFiredCount % 4 === 0) {
-                                addFloatingText(e.x, e.y - 0.9, 'BATTLE CRY!', '#bef264');
-                                spawnParticles(e.x, e.y, '#bef264', 10, '!');
-                                state.enemies.forEach(allyEnemy => {
-                                    if (Math.hypot(allyEnemy.x - e.x, allyEnemy.y - e.y) <= 21) {
-                                        allyEnemy.buffTimer = Math.max(allyEnemy.buffTimer || 0, 2.5);
-                                    }
-                                });
-                            }
                         }
                     }
                 } else if (e.type === 'KERNEL_TANK') {
@@ -2295,7 +2270,6 @@
                     if (canMoveTo(e.x, nextY, false)) e.y = nextY;
                 }
 
-                // Melee contact damage (against allied 'T' or player '@')
                 const hitRadius = (e.isBoss || e.type === 'KERNEL_TANK') ? 0.96 : 0.64;
                 if (targetAlly && dist < hitRadius) {
                     if (e.aiTimer >= 0.75) {
@@ -2309,7 +2283,7 @@
                         }
                     }
                 } else if (!targetAlly && !p.isDashing && dist < hitRadius && p.invulnTimer <= 0) {
-                    hurtPlayer(effDmg, `Hit by [${e.glyph}] ${e.name}!`);
+                    hurtPlayer(effDmg, `Hit by [${e.glyph}] ${e.name}!`, e);
                 }
             }
         }
@@ -2320,7 +2294,6 @@
                 const ally = state.allies[i];
                 if (ally.attackCd > 0) ally.attackCd = Math.max(0, ally.attackCd - dt);
 
-                // Find nearest enemy
                 let nearest = null;
                 let nearestDist = Infinity;
                 for (const e of state.enemies) {
@@ -2348,7 +2321,6 @@
                         const spawnX = nearest.x;
                         const spawnY = nearest.y;
                         damageEnemy(nearest, ally.dmg, '#34d399');
-                        // Convert defeated enemy into a smaller allied 't' (25% of original stats)
                         if (wasAlive && nearest.hp <= 0 && !nearest.isBoss) {
                             const convHp = Math.max(1, Math.round(origMaxHp * 0.25));
                             const convDmg = Math.max(1, Math.round(origDmg * 0.25 * 10) / 10);
@@ -2369,7 +2341,6 @@
                         }
                     }
                 } else {
-                    // Follow close to '@' when no enemies are nearby
                     const pd = Math.hypot(p.x - ally.x, p.y - ally.y);
                     if (pd > 2.2) {
                         const nx = (p.x - ally.x) / pd;
@@ -2385,13 +2356,13 @@
 
         function damageEnemy(enemy, amount, color) {
             if (!enemy || enemy.hp <= 0) return;
-            // Enraged KernelPanic.Tank covers ALL damage for allies in 21-tile radius (takes 75% less absorbed DMG)
+            // Enraged KernelPanic.Tank covers ALL damage for allies in 7-tile radius (takes 75% less absorbed DMG)
             if (enemy.type !== 'KERNEL_TANK') {
                 const protector = state.enemies.find(other =>
                     other !== enemy &&
                     other.type === 'KERNEL_TANK' &&
                     other.enraged &&
-                    Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 21
+                    Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 7
                 );
                 if (protector) {
                     addFloatingText(enemy.x, enemy.y - 0.5, 'COVERED!', '#f97316');
@@ -2405,7 +2376,7 @@
             }
             enemy.hp -= amount;
             enemy.hitFlash = 0.14;
-            const displayAmt = Number.isInteger(amount) ? amount : amount.toFixed(1);
+            const displayAmt = Number.isInteger(amount) ? amount : (isFinite(amount) ? amount.toFixed(1) : 'INF');
             addFloatingText(enemy.x, enemy.y - 0.35, `-${displayAmt}`, color || '#f87171');
             spawnParticles(enemy.x, enemy.y, enemy.color, 5, '*');
 
@@ -2416,7 +2387,6 @@
                 if (idx !== -1) state.enemies.splice(idx, 1);
                 state.kills++;
 
-                // Notify nearby KernelPanic.Tank enemies of ally death (Enrage at 7 deaths in 21 tiles)
                 state.enemies.forEach(other => {
                     if (other.type === 'KERNEL_TANK' && !other.enraged && Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 21) {
                         other.deadAlliesNear++;
@@ -2425,7 +2395,7 @@
                             other.enrageInvulnTimer = 1.0;
                             addFloatingText(other.x, other.y - 1.0, 'ENRAGED!!', '#ef4444');
                             triggerShake(0.3, 9);
-                            setLog('[!] KernelPanic.Tank [O] ENRAGED! (1s Invuln, +100% SPD, +300% DMG, Absorbs DMG @ 75%DR!)');
+                            setLog('[!] KernelPanic.Tank [O] ENRAGED! (1s Invuln, +100% SPD, +300% DMG, Covers 7t @ 75%DR!)');
                         }
                     }
                 });
@@ -2458,7 +2428,7 @@
             }
         }
 
-        function hurtPlayer(dmg, reason) {
+        function hurtPlayer(dmg, reason, sourceEnemy = null) {
             const p = state.player;
             if (p.isDashing || p.invulnTimer > 0) return;
 
@@ -2468,6 +2438,22 @@
             addFloatingText(p.x, p.y - 0.5, `-${dmg} HP`, '#fb7185');
             spawnParticles(p.x, p.y, '#fb7185', 10, '!');
             setLog(reason);
+
+            // [W] ThreadPool.Barrage triggers Battle Cry after 4 of its shots hit player
+            if (sourceEnemy && sourceEnemy.type === 'THREAD_BARRAGE') {
+                sourceEnemy.hitsOnPlayer = (sourceEnemy.hitsOnPlayer || 0) + 1;
+                if (sourceEnemy.hitsOnPlayer >= 4) {
+                    sourceEnemy.hitsOnPlayer = 0;
+                    addFloatingText(sourceEnemy.x, sourceEnemy.y - 0.9, 'BATTLE CRY!', '#bef264');
+                    spawnParticles(sourceEnemy.x, sourceEnemy.y, '#bef264', 10, '!');
+                    state.enemies.forEach(allyEnemy => {
+                        if (Math.hypot(allyEnemy.x - sourceEnemy.x, allyEnemy.y - sourceEnemy.y) <= 21) {
+                            allyEnemy.buffTimer = Math.max(allyEnemy.buffTimer || 0, 2.5);
+                        }
+                    });
+                    setLog('[W] ThreadPool.Barrage triggered BATTLE CRY! (+200% SPD/DMG, 2.5s)');
+                }
+            }
 
             if (p.hp <= 0) {
                 state.mode = 'GAMEOVER';
@@ -2491,7 +2477,6 @@
             const grid = document.getElementById('passive-cards-grid');
             grid.innerHTML = '';
 
-            // Pick 2 distinct random passive cards
             const pool = [...PASSIVE_CATALOG];
             const choices = [];
             while (choices.length < 2 && pool.length > 0) {
@@ -2551,7 +2536,6 @@
             const w = WEAPON_CATALOG[p.weaponId];
             document.getElementById('shop-gold').textContent = p.gold;
 
-            // Steeply scaling stage cost multiplier
             const stageMult = Math.pow(1.42, state.floor - 1);
             const scaleCost = (base) => Math.max(base, Math.round(base * stageMult));
 
@@ -2736,7 +2720,6 @@
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
 
-            // 1. Render Dungeon Map Symbols
             for (let r = startRow; r <= endRow; r++) {
                 for (let c = startCol; c <= endCol; c++) {
                     const ch = state.map[r][c];
@@ -2764,7 +2747,6 @@
                 }
             }
 
-            // 2. Render '$' Currency & '+' Health
             state.goldItems.forEach(g => {
                 const sx = offsetX + g.x * tileSize;
                 const sy = offsetY + (g.y + Math.sin(g.bob) * 0.08) * tileSize;
@@ -2779,7 +2761,6 @@
                 ctx.fillText('+', sx, sy);
             });
 
-            // 3. Render Timebombs & Countdown Rings
             state.bombs.forEach(b => {
                 const sx = offsetX + b.x * tileSize;
                 const sy = offsetY + b.y * tileSize;
@@ -2796,7 +2777,6 @@
                 ctx.font = `700 ${Math.floor(tileSize * 0.78)}px "JetBrains Mono", monospace`;
             });
 
-            // 4. Render Dash Trails & Weapon Slashes/Rings
             state.dashTrails.forEach(t => {
                 ctx.fillStyle = `rgba(56, 189, 248, ${(t.timer / t.maxTimer) * 0.6})`;
                 ctx.fillText('~', offsetX + t.x * tileSize, offsetY + t.y * tileSize);
@@ -2820,7 +2800,6 @@
                 ctx.globalAlpha = 1;
             });
 
-            // 5. Render Hyperlazer Beams
             state.beams.forEach(b => {
                 const alpha = b.timer / b.maxTimer;
                 ctx.save();
@@ -2841,7 +2820,6 @@
                 ctx.restore();
             });
 
-            // 6. Render Enemies
             state.enemies.forEach(e => {
                 const sx = offsetX + e.x * tileSize;
                 const sy = offsetY + e.y * tileSize;
@@ -2861,7 +2839,6 @@
                 ctx.fillText(e.glyph, sx, sy);
                 ctx.font = `700 ${Math.floor(tileSize * 0.78)}px "JetBrains Mono", monospace`;
 
-                // Mini HP bar above wounded non-boss enemies
                 if (!e.isBoss && e.hp < e.maxHp) {
                     const barW = tileSize * 0.9;
                     const barH = 3;
@@ -2871,7 +2848,6 @@
                     ctx.fillRect(sx - barW / 2, sy - tileSize * 0.55, barW * Math.max(0, e.hp / e.maxHp), barH);
                 }
 
-                // Burn indicator if ignited by Backspace
                 if (e.burnTimer > 0) {
                     ctx.fillStyle = '#f97316';
                     ctx.font = `700 ${Math.floor(tileSize * 0.45)}px "JetBrains Mono", monospace`;
@@ -2879,7 +2855,7 @@
                     ctx.font = `700 ${Math.floor(tileSize * 0.78)}px "JetBrains Mono", monospace`;
                 }
             });
-            // 6.5 Render Allied Summons (Necro 'T' and converted 't')
+
             state.allies.forEach(ally => {
                 const sx = offsetX + ally.x * tileSize;
                 const sy = offsetY + ally.y * tileSize;
@@ -2897,7 +2873,6 @@
                 ctx.font = `700 ${Math.floor(tileSize * 0.78)}px "JetBrains Mono", monospace`;
             });
 
-            // 7. Render Projectiles
             state.projectiles.forEach(proj => {
                 ctx.fillStyle = proj.color;
                 if (proj.pierceAll) {
@@ -2907,11 +2882,9 @@
                 ctx.font = `700 ${Math.floor(tileSize * 0.78)}px "JetBrains Mono", monospace`;
             });
 
-            // 8. Render Player '@' & Aim Reticle
             const px = offsetX + p.x * tileSize;
             const py = offsetY + p.y * tileSize;
 
-            // Subtle aim indicator
             ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
             ctx.fillText('·', px + p.facingX * tileSize * 0.85, py + p.facingY * tileSize * 0.85);
 
@@ -2927,7 +2900,6 @@
             ctx.font = `800 ${Math.floor(tileSize * 0.9)}px "JetBrains Mono", monospace`;
             ctx.fillText('@', px, py);
 
-            // 9. Render Particles & Floating Combat Text
             ctx.font = `700 ${Math.floor(tileSize * 0.55)}px "JetBrains Mono", monospace`;
             state.particles.forEach(pt => {
                 ctx.globalAlpha = Math.max(0, pt.timer / pt.maxTimer);
@@ -3069,8 +3041,11 @@
             document.getElementById('gameover-modal').classList.add('hidden');
 
             if (useTimeMachine && bestStageBeaten > 1) {
-                state.floor = bestStageBeaten;
-                const startGold = Math.floor(Math.pow(2 * bestStageBeaten + 10, 2.25));
+                const inp = document.getElementById('input-time-machine-stage');
+                const chosen = parseInt(inp?.value, 10);
+                const targetFloor = (chosen >= 1 && chosen <= bestStageBeaten) ? chosen : bestStageBeaten;
+                state.floor = targetFloor;
+                const startGold = Math.floor(Math.pow(2 * targetFloor + 10, 2.25));
                 state.player.gold = startGold;
                 state.totalGoldEarned = startGold;
                 updateHUD();
@@ -3112,7 +3087,16 @@
 
         // Bind UI Buttons
         document.getElementById('btn-start-game').onclick = () => startNewRun(false);
-        document.getElementById('btn-time-machine').onclick = () => startNewRun(true);
+        document.getElementById('input-time-machine-stage')?.addEventListener('input', updateTimeMachineButton);
+        document.getElementById('btn-time-machine').onclick = () => {
+            const inp = document.getElementById('input-time-machine-stage');
+            const chosen = parseInt(inp?.value, 10);
+            if (!chosen || chosen < 1 || chosen > bestStageBeaten) {
+                setLog(`Enter a valid beaten stage (1 - ${bestStageBeaten})!`);
+                return;
+            }
+            startNewRun(true);
+        };
         document.getElementById('btn-restart').onclick = () => returnToLoadout();
         document.getElementById('btn-intel').onclick = () => toggleIntelModal();
         document.getElementById('btn-mobile-toggle').onclick = () => toggleMobileMode();
