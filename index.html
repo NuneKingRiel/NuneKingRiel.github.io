@@ -264,7 +264,7 @@
                 <div class="max-w-3xl w-full bg-[#0d131f] border border-cyan-500/50 rounded-xl p-4 sm:p-6 shadow-2xl my-auto">
                     <div class="text-center border-b border-slate-800 pb-3 mb-4">
                         <h1 class="text-cyan-400 font-extrabold text-xl sm:text-3xl tracking-widest glow-cyan">A Coding Game</h1>
-                        <p class="text-xs text-slate-400 mt-1">Select your Primary &amp; Secondary runtime weapons. WASD/Arrows to move, SPACE to dash, F/Click to fire, E/Right-Click for secondary.</p>
+                        <p class="text-xs text-slate-400 mt-1">Select your Primary, Secondary &amp; Class. WASD/Arrows to move, SPACE to dash, F/Click to fire, E/Right-Click for secondary.</p>
                     </div>
 
                     <div class="mb-4">
@@ -272,21 +272,31 @@
                         <div id="weapon-select-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
                     </div>
 
-                    <div class="mb-5">
+                    <div class="mb-4">
                         <div class="text-xs font-bold text-purple-300 uppercase tracking-wider mb-2">Secondary Weapon [E / Right-Click]</div>
                         <div id="secondary-select-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+                    </div>
+
+                    <div id="class-select-section" class="mb-5">
+                        <div class="text-xs font-bold text-emerald-300 uppercase tracking-wider mb-2">Class [Select After Loadout]</div>
+                        <div id="class-select-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+                    </div>
+
+                    <div id="time-machine-panel" class="hidden mb-3 bg-slate-950/90 border border-amber-500/40 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="text-amber-300 font-bold">[&lt;&lt;] WARP STAGE (1 - <span id="tm-max-stage">1</span>):</span>
+                            <input id="tm-stage-input" type="number" min="1" value="1" class="w-16 px-2 py-1 rounded bg-slate-900 border border-amber-500/50 text-amber-200 font-bold text-center outline-none focus:border-amber-300">
+                        </div>
+                        <div class="text-amber-400 font-bold">Start $: <span id="tm-gold-preview">0</span></div>
                     </div>
 
                     <div class="flex flex-col sm:flex-row gap-2.5">
                         <button id="btn-start-game" class="btn-glyph flex-1 py-3 rounded-lg font-extrabold text-sm border-cyan-400 text-cyan-300">
                             [&gt;] INITIALIZE RUN (FLOOR 1)
                         </button>
-                        <div id="time-machine-wrap" class="hidden flex-1 flex items-center gap-1.5">
-                            <input id="input-time-machine-stage" type="number" min="1" placeholder="F#" class="w-20 bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-3 text-center text-sm font-extrabold text-amber-300 focus:outline-none focus:border-amber-400" title="Enter a beaten stage number">
-                            <button id="btn-time-machine" class="btn-glyph flex-1 py-3 rounded-lg font-extrabold text-sm border-amber-400 text-amber-300">
-                                [&lt;&lt;] TIME MACHINE
-                            </button>
-                        </div>
+                        <button id="btn-time-machine" class="hidden btn-glyph flex-1 py-3 rounded-lg font-extrabold text-sm border-amber-400 text-amber-300">
+                            [&lt;&lt;] TIME MACHINE
+                        </button>
                     </div>
                 </div>
             </div>
@@ -381,7 +391,7 @@
     <footer class="w-full bg-[#0b0f17] border-t border-slate-800 px-3 py-2 z-20 shrink-0">
         <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <div id="status-log" class="text-xs text-slate-300 truncate max-w-full sm:max-w-md text-center sm:text-left">
-                <span class="text-cyan-400 font-bold">&gt;</span> Choose Primary &amp; Secondary weapons to start.
+                <span class="text-cyan-400 font-bold">&gt;</span> Choose Primary, Secondary &amp; Class to start.
             </div>
 
             <!-- Quick Action Controls -->
@@ -416,7 +426,7 @@
                 dmg: 12,
                 cd: 6.0,
                 statLine: '12 DMG | 2t Beam | 6.0s CD',
-                desc: 'Pierces # walls in a straight line (2-tile radius). Hit targets explode in 1 tile for 25% DMG.'
+                desc: 'Pierces # walls in a straight line (2-tile radius). Hit targets explode in 1.5 tiles for 25% DMG.'
             },
             timebomb: {
                 id: 'timebomb',
@@ -463,8 +473,8 @@
                 color: '#c084fc',
                 cd: 2.0,
                 radius: 2.0,
-                statLine: 'AoE Execute (2t) | INF Parry | 2.0s CD',
-                desc: '2.0-tile AoE shockwave: executes normal enemies, deals 15 DMG + KB to Bosses, resets CD on 3+ hits, and parries bullets for INF DMG.'
+                statLine: 'AoE Execute (2t) | Inf Parry | 2.0s CD',
+                desc: '2.0-tile AoE: executes normal enemies, deals 15 AoE DMG to Bosses, parries bullets for Infinity DMG. Hitting 3+ enemies resets CD!'
             },
             pewpew: {
                 id: 'pewpew',
@@ -476,8 +486,8 @@
                 reloadCd: 4.0,
                 baseAmmo: 10,
                 maxCap: 50,
-                statLine: '2 DMG | 0.05s Auto | 10 Ammo (50 cap)',
-                desc: 'Hold [E] or Right-Click to auto-fire rapid bolts. +2 max ammo per stage (up to 50), 4.0s reload.'
+                statLine: '2 DMG | 0.05s Auto | 10 Ammo (Cap 50)',
+                desc: 'Hold [E] or Right-Click to auto-fire rapid bolts. +2 ammo per stage (up to 50 cap), 4.0s reload.'
             },
             backspace: {
                 id: 'backspace',
@@ -487,8 +497,8 @@
                 cd: 6.0,
                 burnDps: 3,
                 burnDuration: Infinity,
-                statLine: 'Pierce All | INF Burn (3/s) | 6.0s CD',
-                desc: 'Fires a large, slow [<-] wave that pierces everything, inflicting infinite 3/s burn. Re-hits make burn tick 20% faster.'
+                statLine: 'Pierce All | Inf Burn (+20% spd/rehit) | 6s CD',
+                desc: 'Fires a large, slow [<-] wave that pierces everything and burns forever; each additional hit speeds up burn ticks by 20%.'
             },
             necro: {
                 id: 'necro',
@@ -496,8 +506,8 @@
                 name: 'Necro',
                 color: '#10b981',
                 cd: 15.0,
-                statLine: 'Summon Allied T (150%) | 15s (-0.5/F, min 10s)',
-                desc: 'Raises an allied [T] TypeError construct (150% current stage stats). Kills turn into [t] (25%). CD -0.5s/stage (min 10s).'
+                statLine: 'Summon Allied T (150% Stage) | -0.5s/stage (10s cap)',
+                desc: 'Raises an allied [T] TypeError (150% stage stats). Defeated enemies convert to smaller [t] allies (25% stats).'
             }
         };
 
@@ -568,7 +578,7 @@
                 baseDmg: 2,
                 speed: 1.5,
                 gold: 6,
-                desc: 'Emits a memory-compaction gravity well pulling @ inward (4.75-tile radius).'
+                desc: 'Emits a memory-compaction gravity well (4.75t radius) pulling @ inward.'
             },
             ASYNC_DAEMON: {
                 type: 'ASYNC_DAEMON',
@@ -659,7 +669,7 @@
                 baseDmg: 1,
                 speed: 2.35,
                 gold: 16,
-                desc: 'Rare! Fires 8 shots in 0.5s (2s CD), dashes to dodge bullets (4.5s CD), and after 4 hits on @ Battle Cries enemies within 21 tiles (+200% SPD/DMG for 2.5s).'
+                desc: 'Rare! Fires 8 shots in 0.5s (2s CD), dashes to dodge bullets (4.5s CD), and every 4 total hits on @ Battle Cries enemies in 16 tiles (+200% SPD & ATK rate for 0.5s, no DMG buff).'
             },
             KERNEL_TANK: {
                 type: 'KERNEL_TANK',
@@ -672,7 +682,7 @@
                 baseDmg: 10,
                 speed: 0.95,
                 gold: 22,
-                desc: 'Very Rare! Huge & slow, parries player bullets. After 7 ally deaths within 21 tiles, ENRAGES (1s invuln, +100% SPD, +300% DMG, covers all ally damage in 7 tiles at 75% less dmg).'
+                desc: 'Very Rare! Huge & slow, parries player bullets. After 7 ally deaths in 21 tiles, ENRAGES (1s Invuln, +100% SPD, +300% DMG, covers ally DMG in 7t @ 75% DR).'
             },
             BOSS_SYS_EXIT: {
                 type: 'BOSS_SYS_EXIT',
@@ -690,141 +700,64 @@
         };
 
         // ==========================================
-        // 3. GAME STATE & PERSISTENT BEST STAGE
+        // 3. GAME STATE, CLASSES & PASSIVES
         // ==========================================
         const COLS = 99;
         const ROWS = 63;
         const BEST_STAGE_KEY = 'glyph_dash_best_stage_v1';
 
-        const PASSIVE_CATALOG = [
-            {
-                id: 'glass_edge',
-                icon: '[!HP]',
-                name: 'Glass Edge',
-                color: '#f43f5e',
-                cond: 'When HP == 1',
-                effect: '+80% ALL DMG while literally 1 hit from death.'
+        const CLASS_CATALOG = {
+            default: {
+                id: 'default',
+                glyph: '[@]',
+                name: 'Default',
+                color: '#38bdf8',
+                statLine: 'Balanced',
+                desc: 'No buffs or nerfs. The pure runtime experience.'
             },
-            {
-                id: 'full_focus',
-                icon: '[=HP]',
-                name: 'Full Focus',
-                color: '#34d399',
-                cond: 'When HP is ODD',
-                effect: '+22% ALL DMG whenever your HP is an odd number.'
+            overkiller: {
+                id: 'overkiller',
+                glyph: '[!!!]',
+                name: 'Overkiller',
+                color: '#ef4444',
+                statLine: 'x3 DMG | -0.25s CD/kill | Self-DMG',
+                desc: 'x3 ALL DMG and -0.25s weapon CD for each enemy killed at once, but every attack deals 25% of its DMG to @ (stops at 1 HP).'
             },
-            {
-                id: 'rich_code',
-                icon: '[$$$]',
-                name: 'Rich Code',
+            tryhard: {
+                id: 'tryhard',
+                glyph: '[3HP]',
+                name: 'Tryhard',
                 color: '#fbbf24',
-                cond: 'When $ is a Prime #',
-                effect: '+25% Move Speed while carrying a prime amount of $.'
+                statLine: '3 HP | No Weapons/Shop/Heal | 0.5s Dash',
+                desc: 'No weapons, no DMG, no shop, cannot heal. Always takes 1 DMG. Milestones: $300=0.25s dash, $750=1x nullify+5s invuln, $1500=proj immune.'
             },
-            {
-                id: 'dash_nova',
-                icon: '[>>!]',
-                name: 'Dash Spark',
-                color: '#38bdf8',
-                cond: 'While Dashing & Broke ($==0)',
-                effect: '+18 Dash Slice DMG when you have $0.'
-            },
-            {
-                id: 'blood_cache',
-                icon: '[+10]',
-                name: 'Blood Cache',
-                color: '#fb7185',
-                cond: 'Every 13th Kill',
-                effect: 'Restore +3 HP on every 13th cursed termination.'
-            },
-            {
-                id: 'low_ammo_fury',
-                icon: '[0/x]',
-                name: 'Reserve Fury',
-                color: '#fb923c',
-                cond: 'Standing Completely Still',
-                effect: '+30% ALL DMG while not pressing movement keys.'
-            },
-            {
-                id: 'diagonal_coder',
-                icon: '[↗↙]',
-                name: 'Diagonal Coder',
-                color: '#a78bfa',
-                cond: 'Moving Diagonally',
-                effect: '+25% ALL DMG only while holding 2 movement axes.'
-            },
-            {
-                id: 'even_floor_god',
-                icon: '[2N]',
-                name: 'Even Floor Enjoyer',
-                color: '#2dd4bf',
-                cond: 'On Even Floors (2,4,6...)',
-                effect: '+20% ALL DMG on even-numbered floors.'
-            },
-            {
-                id: 'odd_floor_goblin',
-                icon: '[2N+1]',
-                name: 'Odd Floor Goblin',
-                color: '#facc15',
-                cond: 'On Odd Floors (1,3,5...)',
-                effect: '+20% ALL DMG on odd-numbered floors.'
-            },
-            {
-                id: 'broke_buff',
-                icon: '[$0]',
-                name: 'Unpaid Intern',
-                color: '#94a3b8',
-                cond: 'When $ < 5',
-                effect: '+35% ALL DMG because you cannot afford upgrades.'
-            },
-            {
-                id: 'no_friends',
-                icon: '[0T]',
-                name: 'Solo Dev',
-                color: '#e879f9',
-                cond: 'When 0 Allies Exist',
-                effect: '+18% ALL DMG when no allied T/t is alive.'
-            },
-            {
-                id: 'many_enemies',
-                icon: '[>15]',
-                name: 'Spaghetti Codebase',
-                color: '#fb923c',
-                cond: 'When > 15 Enemies Alive',
-                effect: '+20% ALL DMG while the floor is a mess.'
-            },
-            {
-                id: 'dash_ready_buff',
-                icon: '[RDY]',
-                name: 'Fear of Commitment',
-                color: '#38bdf8',
-                cond: 'While Dash is Ready',
-                effect: '+15% ALL DMG as long as you refuse to dash.'
-            },
-            {
-                id: 'exact_multiple_10',
-                icon: '[x10]',
-                name: 'Clean Commit',
-                color: '#4ade80',
-                cond: 'When $ % 10 == 0',
-                effect: '+28% ALL DMG when your $ ends in 0.'
-            },
-            {
-                id: 'overclock_addict',
-                icon: '[OVR]',
-                name: 'Overclock Addict',
-                color: '#f97316',
-                cond: 'If Overriding Lv >= 3',
-                effect: '+25% extra ALL DMG while overclocked.'
-            },
-            {
-                id: 'last_stand_hp',
-                icon: '[%5]',
-                name: 'Modulo Survivor',
-                color: '#f43f5e',
-                cond: 'When HP % 5 == 0',
-                effect: '+30% ALL DMG when HP is a multiple of 5.'
+            coder: {
+                id: 'coder',
+                glyph: '[</>]',
+                name: 'Coder',
+                color: '#10b981',
+                statLine: '2% HP/s | +50% Width | +25% $',
+                desc: 'Regen 2% HP/s, attacks are 50% wider, and get 25% more $, but rare enemies appear 4x more frequently.'
             }
+        };
+
+        const PASSIVE_CATALOG = [
+            { id: 'glass_edge', icon: '[!HP]', name: 'Glass Edge', color: '#f43f5e', cond: 'When HP == 1', effect: '+80% ALL DMG while literally 1 hit from death.' },
+            { id: 'full_focus', icon: '[=HP]', name: 'Full Focus', color: '#34d399', cond: 'When HP is ODD', effect: '+22% ALL DMG whenever your HP is an odd number.' },
+            { id: 'rich_code', icon: '[$$$]', name: 'Rich Code', color: '#fbbf24', cond: 'When $ is a Prime #', effect: '+25% Move Speed while carrying a prime amount of $.' },
+            { id: 'dash_nova', icon: '[>>!]', name: 'Dash Spark', color: '#38bdf8', cond: 'While Dashing & $==0', effect: '+18 Dash Slice DMG when you have $0.' },
+            { id: 'blood_cache', icon: '[+10]', name: 'Blood Cache', color: '#fb7185', cond: 'Every 13th Kill', effect: 'Restore +3 HP on every 13th cursed termination.' },
+            { id: 'low_ammo_fury', icon: '[0/x]', name: 'Reserve Fury', color: '#fb923c', cond: 'Standing Still', effect: '+30% ALL DMG while not pressing movement keys.' },
+            { id: 'diagonal_coder', icon: '[↗↙]', name: 'Diagonal Coder', color: '#a78bfa', cond: 'Moving Diagonally', effect: '+25% ALL DMG only while holding 2 movement axes.' },
+            { id: 'even_floor_god', icon: '[2N]', name: 'Even Floor Enjoyer', color: '#2dd4bf', cond: 'On Even Floors', effect: '+20% ALL DMG on even-numbered floors.' },
+            { id: 'odd_floor_goblin', icon: '[2N+1]', name: 'Odd Floor Goblin', color: '#facc15', cond: 'On Odd Floors', effect: '+20% ALL DMG on odd-numbered floors.' },
+            { id: 'broke_buff', icon: '[$0]', name: 'Unpaid Intern', color: '#94a3b8', cond: 'When $ < 5', effect: '+35% ALL DMG because you cannot afford upgrades.' },
+            { id: 'no_friends', icon: '[0T]', name: 'Solo Dev', color: '#e879f9', cond: 'When 0 Allies Exist', effect: '+18% ALL DMG when no allied T/t is alive.' },
+            { id: 'many_enemies', icon: '[>15]', name: 'Spaghetti Codebase', color: '#fb923c', cond: 'When > 15 Enemies', effect: '+20% ALL DMG while the floor is a mess.' },
+            { id: 'dash_ready_buff', icon: '[RDY]', name: 'Fear of Commitment', color: '#38bdf8', cond: 'While Dash is Ready', effect: '+15% ALL DMG as long as you refuse to dash.' },
+            { id: 'exact_multiple_10', icon: '[x10]', name: 'Clean Commit', color: '#4ade80', cond: 'When $ % 10 == 0', effect: '+28% ALL DMG when your $ ends in 0.' },
+            { id: 'overclock_addict', icon: '[OVR]', name: 'Overclock Addict', color: '#f97316', cond: 'Overriding Lv >= 3', effect: '+25% extra ALL DMG while overclocked.' },
+            { id: 'last_stand_hp', icon: '[%5]', name: 'Modulo Survivor', color: '#f43f5e', cond: 'When HP % 5 == 0', effect: '+30% ALL DMG when HP is a multiple of 5.' }
         ];
 
         function isPrime(n) {
@@ -835,16 +768,22 @@
             return true;
         }
 
+        function getTimeMachineGold(stage) {
+            const overclockCost = Math.max(8, Math.round(8 * Math.pow(1.42, stage - 1)));
+            return Math.floor((stage - 1) * overclockCost * 3.75);
+        }
+
         let bestStageBeaten = Math.max(1, parseInt(localStorage.getItem(BEST_STAGE_KEY) || '1', 10));
 
         const state = {
-            mode: 'START', // START, PLAYING, SHOP, GAMEOVER
+            mode: 'START',
             mobileMode: false,
             floor: 1,
             kills: 0,
             totalGoldEarned: 0,
             selectedWeapon: 'hyperlazer',
             selectedSecondary: 'quickmelee',
+            selectedClass: 'default',
             map: [],
             rooms: [],
             exit: { x: 0, y: 0 },
@@ -871,23 +810,27 @@
         function createInitialPlayer() {
             const w = WEAPON_CATALOG[state.selectedWeapon];
             const sec = SECONDARY_CATALOG[state.selectedSecondary];
+            const cls = state.selectedClass || 'default';
+            const isTryhard = cls === 'tryhard';
             return {
                 x: 10,
                 y: 10,
-                hp: 24,
-                maxHp: 24,
+                classId: cls,
+                hp: isTryhard ? 3 : 24,
+                maxHp: isTryhard ? 3 : 24,
                 speed: 7.4,
                 gold: 0,
                 facingX: 1,
                 facingY: 0,
                 invulnTimer: 0,
+                tryhardNullifyReady: isTryhard,
                 baseDmgMult: 1.0,
                 overrideLevel: 0,
                 dmgUpgradesThisFloor: 0,
                 hpUpgradesThisFloor: 0,
                 dashCharges: 1,
                 maxDashCharges: 1,
-                dashCooldown: 2.5,
+                dashCooldown: isTryhard ? 0.5 : 2.5,
                 dashRechargeTimer: 0,
                 dashUpgradesTotal: 0,
                 dashRange: 4.5,
@@ -924,7 +867,9 @@
 
         function getPlayerDmgMult(p = state.player) {
             if (!p) return 1.0;
+            if (p.classId === 'tryhard') return 0;
             let mult = p.baseDmgMult * (1 + p.overrideLevel * 0.05);
+            if (p.classId === 'overkiller') mult *= 3.0;
             const movingX = (state.keys['a'] || state.keys['arrowleft'] || state.keys['d'] || state.keys['arrowright']) || Math.abs(state.joystick.dx) > 0.25;
             const movingY = (state.keys['w'] || state.keys['arrowup'] || state.keys['s'] || state.keys['arrowdown']) || Math.abs(state.joystick.dy) > 0.25;
             const isMoving = movingX || movingY;
@@ -963,21 +908,24 @@
         // 4. PRE-GAME LOADOUT UI & TIME MACHINE
         // ==========================================
         function updateTimeMachineButton() {
-            const wrap = document.getElementById('time-machine-wrap');
             const btn = document.getElementById('btn-time-machine');
-            const inputEl = document.getElementById('input-time-machine-stage');
-            if (!wrap || !btn || !inputEl) return;
-
+            const panel = document.getElementById('time-machine-panel');
+            const input = document.getElementById('tm-stage-input');
             if (bestStageBeaten > 1) {
-                wrap.classList.remove('hidden');
-                inputEl.min = 1;
-                inputEl.max = bestStageBeaten;
-                if (!inputEl.value) inputEl.value = bestStageBeaten;
-                const chosen = Math.max(1, Math.min(bestStageBeaten, parseInt(inputEl.value, 10) || bestStageBeaten));
-                const startGold = Math.floor(Math.pow(2 * chosen + 10, 2.25));
-                btn.innerHTML = `[&lt;&lt;] WARP F${chosen} (+$${startGold})`;
+                panel.classList.remove('hidden');
+                btn.classList.remove('hidden');
+                document.getElementById('tm-max-stage').textContent = bestStageBeaten;
+                input.max = bestStageBeaten;
+                let chosen = parseInt(input.value, 10);
+                if (isNaN(chosen) || chosen < 1) chosen = bestStageBeaten;
+                if (chosen > bestStageBeaten) chosen = bestStageBeaten;
+                input.value = chosen;
+                const startGold = getTimeMachineGold(chosen);
+                document.getElementById('tm-gold-preview').textContent = `$${startGold}`;
+                btn.innerHTML = `[&lt;&lt;] WARP TO FLOOR ${chosen} (+$${startGold})`;
             } else {
-                wrap.classList.add('hidden');
+                panel.classList.add('hidden');
+                btn.classList.add('hidden');
             }
         }
 
@@ -1029,6 +977,33 @@
             });
 
             updateTimeMachineButton();
+            renderClassSelection();
+        }
+
+        function renderClassSelection() {
+            const grid = document.getElementById('class-select-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            Object.values(CLASS_CATALOG).forEach(c => {
+                const isSelected = state.selectedClass === c.id;
+                const card = document.createElement('div');
+                card.className = `weapon-card rounded-lg p-2.5 flex flex-col justify-between ${isSelected ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-extrabold text-sm" style="color:${c.color}">${c.glyph} ${c.name}</span>
+                            ${isSelected ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/50">ACTIVE</span>' : ''}
+                        </div>
+                        <div class="text-[11px] font-bold text-slate-200 mb-1">${c.statLine}</div>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">${c.desc}</p>
+                    </div>
+                `;
+                card.onclick = () => {
+                    state.selectedClass = c.id;
+                    renderClassSelection();
+                };
+                grid.appendChild(card);
+            });
         }
 
         // ==========================================
@@ -1057,6 +1032,9 @@
             p.cdUpgradesThisFloor = 0;
             p.dmgUpgradesThisFloor = 0;
             p.hpUpgradesThisFloor = 0;
+            if (p.classId === 'tryhard') {
+                p.tryhardNullifyReady = true;
+            }
 
             if (p.secId === 'pewpew') {
                 const sec = SECONDARY_CATALOG.pewpew;
@@ -1111,10 +1089,10 @@
             state.exit = { x: endRoom.cx, y: endRoom.cy };
             state.map[endRoom.cy][endRoom.cx] = '>';
 
-            // Hazard spikes '^'
+            // Hazard spikes '^' (increased density)
             for (let rIdx = 1; rIdx < state.rooms.length; rIdx++) {
                 const rm = state.rooms[rIdx];
-                const spikeCount = randInt(2, 4 + Math.floor(floorNum / 2));
+                const spikeCount = randInt(5, 9 + Math.floor(floorNum / 2));
                 for (let s = 0; s < spikeCount; s++) {
                     const sx = randInt(rm.x + 1, rm.x + rm.w - 2);
                     const sy = randInt(rm.y + 1, rm.y + rm.h - 2);
@@ -1124,7 +1102,7 @@
                 }
             }
 
-            // Currency '$' & Health '+'
+            // Currency '$' & Health '+' (more healing nodes)
             for (let rIdx = 0; rIdx < state.rooms.length; rIdx++) {
                 const rm = state.rooms[rIdx];
                 const goldCount = randInt(2, 4 + Math.floor(floorNum / 3));
@@ -1141,10 +1119,13 @@
                     }
                 }
 
-                if (rIdx > 0 && Math.random() < 0.35) {
-                    const hx = randInt(rm.x + 1, rm.x + rm.w - 2) + 0.5;
-                    const hy = randInt(rm.y + 1, rm.y + rm.h - 2) + 0.5;
-                    state.healthItems.push({ x: hx, y: hy, heal: 5 });
+                if (rIdx > 0 && Math.random() < 0.72) {
+                    const healCount = Math.random() < 0.35 ? 2 : 1;
+                    for (let hc = 0; hc < healCount; hc++) {
+                        const hx = randInt(rm.x + 1, rm.x + rm.w - 2) + 0.5;
+                        const hy = randInt(rm.y + 1, rm.y + rm.h - 2) + 0.5;
+                        state.healthItems.push({ x: hx, y: hy, heal: 5 });
+                    }
                 }
             }
 
@@ -1165,7 +1146,6 @@
                 }
             }
 
-            // Stage Boss every 5th floor (+50% stronger, persistent healthbar, locks exit)
             if (floorNum % 5 === 0) {
                 spawnEnemy('BOSS_SYS_EXIT', endRoom.cx + 0.5, endRoom.cy + 0.5, floorNum);
             }
@@ -1209,9 +1189,11 @@
         }
 
         function pickWeightedEnemy(list, floorNum) {
+            const isCoder = state.player?.classId === 'coder';
             const weighted = list.map(def => {
                 const floorBonus = def.minFloor > 1 ? Math.min(22, (floorNum - def.minFloor + 1) * 3) : 0;
-                return { def, w: def.weight + floorBonus };
+                const rareMult = (isCoder && (def.type === 'THREAD_BARRAGE' || def.type === 'KERNEL_TANK')) ? 4 : 1;
+                return { def, w: (def.weight + floorBonus) * rareMult };
             });
             const total = weighted.reduce((acc, item) => acc + item.w, 0);
             let roll = Math.random() * total;
@@ -1251,7 +1233,6 @@
                 burnTimer: 0,
                 burnTickTimer: 0,
                 burnDps: 0,
-                burnHits: 0,
                 burnSpeed: 1.0,
                 buffTimer: 0,
                 barrageRemaining: 0,
@@ -1365,7 +1346,7 @@
         }
 
         // ==========================================
-        // 7. INPUT HANDLING (SMOOTH KEYBOARD + MOUSE)
+        // 7. INPUT HANDLING (KEYBOARD + MOUSE)
         // ==========================================
         window.addEventListener('keydown', (e) => {
             const key = e.key.toLowerCase();
@@ -1477,10 +1458,16 @@
 
         function usePrimaryWeapon() {
             const p = state.player;
-            if (!p || p.weaponTimer > 0) return;
+            if (!p || p.classId === 'tryhard' || p.weaponTimer > 0) return;
 
             const w = WEAPON_CATALOG[p.weaponId];
             const finalDmg = Math.max(1, Math.round(w.dmg * getPlayerDmgMult(p) * 10) / 10);
+
+            if (p.classId === 'overkiller' && p.hp > 1) {
+                const selfDmg = Math.max(0.25, finalDmg * 0.25);
+                p.hp = Math.max(1, p.hp - selfDmg);
+                addFloatingText(p.x, p.y - 0.65, `-${selfDmg.toFixed(1)} SELF`, '#ef4444');
+            }
 
             if (p.weaponId === 'greedygun') {
                 if (p.weaponAmmo <= 0) return;
@@ -1522,6 +1509,7 @@
 
         function fireHyperlazer(dmg) {
             const p = state.player;
+            const widthMult = p.classId === 'coder' ? 1.5 : 1.0;
             const maxLen = 65;
             const endX = p.x + p.facingX * maxLen;
             const endY = p.y + p.facingY * maxLen;
@@ -1541,7 +1529,7 @@
 
             allEnemiesSnapshot.forEach(enemy => {
                 const distToBeam = pointToSegmentDistance(enemy.x, enemy.y, p.x, p.y, endX, endY);
-                if (distToBeam <= 2.0) {
+                if (distToBeam <= 2.0 * widthMult) {
                     hitTargets.push(enemy);
                 }
             });
@@ -1555,14 +1543,14 @@
                     y: target.y,
                     fx: 1,
                     fy: 0,
-                    radius: 1.5,
+                    radius: 1.5 * widthMult,
                     timer: 0.22,
                     maxTimer: 0.22,
                     isRing: true,
                     color: '#f472b6'
                 });
                 [...state.enemies].forEach(other => {
-                    if (other !== target && Math.hypot(other.x - target.x, other.y - target.y) <= 1.5) {
+                    if (other !== target && Math.hypot(other.x - target.x, other.y - target.y) <= 1.5 * widthMult) {
                         damageEnemy(other, splashDmg, '#f9a8d4');
                     }
                 });
@@ -1605,6 +1593,7 @@
 
         function swingLazerSword(dmg, reach) {
             const p = state.player;
+            const effReach = reach * (p.classId === 'coder' ? 1.5 : 1.0);
             const slashX = p.x + p.facingX * 0.9;
             const slashY = p.y + p.facingY * 0.9;
 
@@ -1613,7 +1602,7 @@
                 y: slashY,
                 fx: p.facingX,
                 fy: p.facingY,
-                radius: reach,
+                radius: effReach,
                 timer: 0.14,
                 maxTimer: 0.14,
                 isRing: false,
@@ -1623,7 +1612,7 @@
             let parried = 0;
             state.projectiles.forEach(proj => {
                 if (!proj.fromPlayer && (
-                    Math.hypot(proj.x - slashX, proj.y - slashY) <= reach + 0.3 ||
+                    Math.hypot(proj.x - slashX, proj.y - slashY) <= effReach + 0.3 ||
                     Math.hypot(proj.x - p.x, proj.y - p.y) <= 1.2
                 )) {
                     proj.fromPlayer = true;
@@ -1641,7 +1630,7 @@
             }
 
             [...state.enemies].forEach(enemy => {
-                if (Math.hypot(enemy.x - slashX, enemy.y - slashY) <= reach) {
+                if (Math.hypot(enemy.x - slashX, enemy.y - slashY) <= effReach) {
                     damageEnemy(enemy, dmg, '#22d3ee');
                     const kbX = enemy.x + p.facingX * 0.45;
                     const kbY = enemy.y + p.facingY * 0.45;
@@ -1655,7 +1644,7 @@
 
         function useSecondaryWeapon() {
             const p = state.player;
-            if (!p) return;
+            if (!p || p.classId === 'tryhard') return;
 
             if (p.secId === 'quickmelee') {
                 if (p.secTimer > 0) return;
@@ -1674,15 +1663,14 @@
                     color: '#c084fc'
                 });
 
-                // Parry enemy bullets with INFINITY damage
                 let parried = 0;
                 state.projectiles.forEach(proj => {
                     if (!proj.fromPlayer && Math.hypot(proj.x - p.x, proj.y - p.y) <= sec.radius + 0.35) {
                         proj.fromPlayer = true;
                         proj.glyph = '!';
                         proj.color = '#c084fc';
-                        proj.vx = p.facingX * 20;
-                        proj.vy = p.facingY * 20;
+                        proj.vx = p.facingX * 22;
+                        proj.vy = p.facingY * 22;
                         proj.dmg = Infinity;
                         proj.life = 2.5;
                         parried++;
@@ -1692,7 +1680,6 @@
                     addFloatingText(p.x, p.y - 0.8, `INF PARRY x${parried}!`, '#e879f9');
                 }
 
-                // AoE Execute normal enemies in 2.0t; deal 15 * dmgMult AoE DMG + heavy knockback to Boss
                 const bossCleaveDmg = Math.max(1, Math.round(15 * getPlayerDmgMult(p) * 10) / 10);
                 let executed = 0;
                 const targetsInAoe = state.enemies.filter(e => Math.hypot(e.x - p.x, e.y - p.y) <= sec.radius);
@@ -1714,10 +1701,9 @@
                         executed++;
                     }
                 });
-                // Instant CD reset if Quick Melee hits 3+ enemies at once
                 if (targetsInAoe.length >= 3) {
                     p.secTimer = 0;
-                    addFloatingText(p.x, p.y - 1.1, 'CD RESET!', '#34d399');
+                    addFloatingText(p.x, p.y - 1.1, 'CD RESET!!', '#e879f9');
                 }
                 if (executed > 0) setLog(`[><] Quick Melee AoE executed ${executed} hostile(s)!`);
             } else if (p.secId === 'pewpew') {
@@ -1839,6 +1825,13 @@
                 useSecondaryWeapon();
             }
 
+            if (p.classId === 'coder' && p.hp > 0 && p.hp < p.maxHp) {
+                p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.02 * dt);
+            }
+            if (p.classId === 'tryhard') {
+                p.dashCooldown = p.gold >= 300 ? 0.25 : 0.5;
+            }
+
             if (p.dashCharges < p.maxDashCharges) {
                 p.dashRechargeTimer += dt;
                 if (p.dashRechargeTimer >= p.dashCooldown) {
@@ -1857,14 +1850,16 @@
 
                 state.dashTrails.push({ x: p.x, y: p.y, timer: 0.24, maxTimer: 0.24 });
 
-                const dashBonus = (p.gold === 0 ? countPassive('dash_nova', p) * 18 : 0);
-                const dashSliceDmg = Math.max(1, Math.round((p.dashDmg + dashBonus) * getPlayerDmgMult(p) * 10) / 10);
-                state.enemies.forEach(enemy => {
-                    if (!p.dashHitIds.has(enemy.id) && Math.hypot(enemy.x - p.x, enemy.y - p.y) < 1.1) {
-                        p.dashHitIds.add(enemy.id);
-                        damageEnemy(enemy, dashSliceDmg, '#38bdf8');
-                    }
-                });
+                if (p.classId !== 'tryhard') {
+                    const dashBonus = (p.gold === 0 ? countPassive('dash_nova', p) * 18 : 0);
+                    const dashSliceDmg = Math.max(1, Math.round((p.dashDmg + dashBonus) * getPlayerDmgMult(p) * 10) / 10);
+                    state.enemies.forEach(enemy => {
+                        if (!p.dashHitIds.has(enemy.id) && Math.hypot(enemy.x - p.x, enemy.y - p.y) < 1.1) {
+                            p.dashHitIds.add(enemy.id);
+                            damageEnemy(enemy, dashSliceDmg, '#38bdf8');
+                        }
+                    });
+                }
 
                 if (p.dashTimer <= 0) {
                     p.isDashing = false;
@@ -1932,15 +1927,16 @@
                     g.y += ((p.y - g.y) / d) * 8.5 * dt;
                 }
                 if (d < 0.7) {
-                    p.gold += g.amount;
-                    state.totalGoldEarned += g.amount;
+                    const gainGold = p.classId === 'coder' ? Math.max(1, Math.round(g.amount * 1.25)) : g.amount;
+                    p.gold += gainGold;
+                    state.totalGoldEarned += gainGold;
                     if (p.weaponId === 'greedygun') {
                         const prevAmmo = p.weaponAmmo;
                         p.weaponAmmo = Math.min(p.weaponMaxAmmo, p.weaponAmmo + 4);
                         const gained = p.weaponAmmo - prevAmmo;
-                        addFloatingText(g.x, g.y, gained > 0 ? `+$${g.amount} (+${gained} AMMO)` : `+$${g.amount}`, '#fbbf24');
+                        addFloatingText(g.x, g.y, gained > 0 ? `+$${gainGold} (+${gained} AMMO)` : `+$${gainGold}`, '#fbbf24');
                     } else {
-                        addFloatingText(g.x, g.y, `+$${g.amount}`, '#fbbf24');
+                        addFloatingText(g.x, g.y, `+$${gainGold}`, '#fbbf24');
                     }
                     state.goldItems.splice(i, 1);
                 }
@@ -1949,6 +1945,11 @@
             for (let i = state.healthItems.length - 1; i >= 0; i--) {
                 const h = state.healthItems[i];
                 if (Math.hypot(h.x - p.x, h.y - p.y) < 0.75) {
+                    if (p.classId === 'tryhard') {
+                        addFloatingText(h.x, h.y, 'NO HEAL!', '#94a3b8');
+                        state.healthItems.splice(i, 1);
+                        continue;
+                    }
                     const healed = Math.min(p.maxHp - p.hp, h.heal);
                     if (healed > 0) {
                         p.hp += healed;
@@ -1987,16 +1988,13 @@
                             if (Math.hypot(enemy.x - proj.x, enemy.y - proj.y) < 1.35) {
                                 if (!proj.hitIds.has(enemy.id)) {
                                     proj.hitIds.add(enemy.id);
-                                    enemy.burnHits = (enemy.burnHits || 0) + 1;
-                                    enemy.burnTimer = Infinity;
-                                    if (enemy.burnHits === 1) {
-                                        enemy.burnSpeed = 1.0;
-                                        enemy.burnTickTimer = 0;
-                                        addFloatingText(enemy.x, enemy.y - 0.55, 'INF BURN!', '#f97316');
+                                    if (enemy.burnTimer > 0) {
+                                        enemy.burnSpeed = +(enemy.burnSpeed * 1.2).toFixed(2);
+                                        addFloatingText(enemy.x, enemy.y - 0.55, `BURN +20%!`, '#f97316');
                                     } else {
-                                        enemy.burnSpeed = (enemy.burnSpeed || 1.0) * 1.2;
-                                        addFloatingText(enemy.x, enemy.y - 0.55, `BURN x${enemy.burnSpeed.toFixed(1)}`, '#fb923c');
+                                        addFloatingText(enemy.x, enemy.y - 0.55, 'IGNITED!', '#f97316');
                                     }
+                                    enemy.burnTimer = proj.burnDuration;
                                     enemy.burnDps = Math.max(enemy.burnDps || 0, proj.dmg);
                                 }
                             }
@@ -2013,7 +2011,7 @@
                                     proj.vy = -proj.vy * 1.1;
                                     proj.color = '#fb923c';
                                     proj.glyph = 'O';
-                                    proj.dmg = Math.max(1, Math.round(proj.dmg * 0.5));
+                                    proj.dmg = Math.max(1, Math.round((isFinite(proj.dmg) ? proj.dmg : 10) * 0.5));
                                     proj.life = 2.5;
                                     addFloatingText(enemy.x, enemy.y - 0.8, 'PARRY!', '#f97316');
                                     hit = false;
@@ -2027,7 +2025,11 @@
                         if (hit) state.projectiles.splice(i, 1);
                     }
                 } else if (!p.isDashing && Math.hypot(p.x - proj.x, p.y - proj.y) < 0.58) {
-                    hurtPlayer(proj.dmg, 'Hit by runtime projectile!', proj.sourceEnemy || null);
+                    if (p.classId === 'tryhard' && p.gold >= 1500) {
+                        addFloatingText(p.x, p.y - 0.6, 'IMMUNE!', '#fbbf24');
+                    } else {
+                        hurtPlayer(proj.dmg, 'Hit by runtime projectile!', proj.sourceEnemy || null);
+                    }
                     state.projectiles.splice(i, 1);
                 } else {
                     let hitAlly = false;
@@ -2050,24 +2052,13 @@
 
             state.beams.forEach(b => b.timer -= dt);
             state.beams = state.beams.filter(b => b.timer > 0);
-
             state.slashes.forEach(s => s.timer -= dt);
             state.slashes = state.slashes.filter(s => s.timer > 0);
-
             state.dashTrails.forEach(t => t.timer -= dt);
             state.dashTrails = state.dashTrails.filter(t => t.timer > 0);
-
-            state.particles.forEach(pt => {
-                pt.x += pt.vx * dt;
-                pt.y += pt.vy * dt;
-                pt.timer -= dt;
-            });
+            state.particles.forEach(pt => { pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.timer -= dt; });
             state.particles = state.particles.filter(pt => pt.timer > 0);
-
-            state.floatingTexts.forEach(ft => {
-                ft.y -= 1.3 * dt;
-                ft.timer -= dt;
-            });
+            state.floatingTexts.forEach(ft => { ft.y -= 1.3 * dt; ft.timer -= dt; });
             state.floatingTexts = state.floatingTexts.filter(ft => ft.timer > 0);
 
             updateHUD();
@@ -2082,19 +2073,26 @@
                 if (e.dodgeCooldown > 0) e.dodgeCooldown = Math.max(0, e.dodgeCooldown - dt);
                 if (e.parryCooldown > 0) e.parryCooldown = Math.max(0, e.parryCooldown - dt);
                 if (e.enrageInvulnTimer > 0) e.enrageInvulnTimer = Math.max(0, e.enrageInvulnTimer - dt);
-                e.aiTimer += dt;
 
                 const cryMult = e.buffTimer > 0 ? 3.0 : 1.0;
+                e.aiTimer += dt * cryMult;
                 const effSpeed = e.speed * cryMult * (e.enraged ? 2.0 : 1.0);
-                const effDmg = e.dmg * cryMult * (e.enraged ? 4.0 : 1.0);
+                const effDmg = e.dmg * (e.enraged ? 4.0 : 1.0);
 
-                // Infinite Backspace burn tick (speeds up 20% per re-hit)
+                // Infinite Backspace burn with +20% faster tick speed per additional hit
                 if (e.burnTimer > 0) {
+                    if (isFinite(e.burnTimer)) e.burnTimer -= dt;
                     e.burnTickTimer += dt * (e.burnSpeed || 1.0);
                     if (e.burnTickTimer >= 1.0) {
                         e.burnTickTimer -= 1.0;
                         damageEnemy(e, e.burnDps, '#f97316');
                         if (e.hp <= 0) continue;
+                    }
+                    if (e.burnTimer <= 0) {
+                        e.burnTimer = 0;
+                        e.burnTickTimer = 0;
+                        e.burnDps = 0;
+                        e.burnSpeed = 1.0;
                     }
                 }
 
@@ -2146,7 +2144,7 @@
                             x: e.x, y: e.y,
                             vx: nx * 9.5, vy: ny * 9.5,
                             dmg: effDmg, glyph: '-', color: e.color,
-                            life: 2.5, fromPlayer: false
+                            life: 2.5, fromPlayer: false, sourceEnemy: e
                         });
                     }
                 } else if (e.type === 'GC_COLLECTOR') {
@@ -2183,7 +2181,7 @@
                                 x: e.x, y: e.y,
                                 vx: Math.cos(ang) * 7.5, vy: Math.sin(ang) * 7.5,
                                 dmg: effDmg, glyph: '#', color: e.color,
-                                life: 2.2, fromPlayer: false
+                                life: 2.2, fromPlayer: false, sourceEnemy: e
                             });
                         }
                     }
@@ -2220,14 +2218,14 @@
                             }
                         }
                     }
-                    if (e.barrageCooldown > 0) e.barrageCooldown -= dt;
+                    if (e.barrageCooldown > 0) e.barrageCooldown -= dt * cryMult;
                     if (e.barrageRemaining <= 0 && e.barrageCooldown <= 0 && dist < 16) {
                         e.barrageRemaining = 8;
                         e.barrageShotTimer = 0;
                         e.barrageCooldown = 2.0;
                     }
                     if (e.barrageRemaining > 0) {
-                        e.barrageShotTimer -= dt;
+                        e.barrageShotTimer -= dt * cryMult;
                         if (e.barrageShotTimer <= 0) {
                             e.barrageShotTimer = 0.5 / 8;
                             e.barrageRemaining--;
@@ -2237,8 +2235,7 @@
                                 x: e.x, y: e.y,
                                 vx: Math.cos(ang) * 12.5, vy: Math.sin(ang) * 12.5,
                                 dmg: effDmg, glyph: 'w', color: '#a3e635',
-                                life: 2.4, fromPlayer: false,
-                                sourceEnemy: e
+                                life: 2.4, fromPlayer: false, sourceEnemy: e
                             });
                         }
                     }
@@ -2257,7 +2254,7 @@
                                 vx: Math.cos(baseAng + offset) * 10.5,
                                 vy: Math.sin(baseAng + offset) * 10.5,
                                 dmg: effDmg, glyph: '*', color: '#ef4444',
-                                life: 2.8, fromPlayer: false
+                                life: 2.8, fromPlayer: false, sourceEnemy: e
                             });
                         });
                     }
@@ -2356,7 +2353,6 @@
 
         function damageEnemy(enemy, amount, color) {
             if (!enemy || enemy.hp <= 0) return;
-            // Enraged KernelPanic.Tank covers ALL damage for allies in 7-tile radius (takes 75% less absorbed DMG)
             if (enemy.type !== 'KERNEL_TANK') {
                 const protector = state.enemies.find(other =>
                     other !== enemy &&
@@ -2367,7 +2363,7 @@
                 if (protector) {
                     addFloatingText(enemy.x, enemy.y - 0.5, 'COVERED!', '#f97316');
                     enemy = protector;
-                    amount = Math.max(0.1, +(amount * 0.25).toFixed(2));
+                    amount = isFinite(amount) ? Math.max(0.1, +(amount * 0.25).toFixed(2)) : amount;
                 }
             }
             if (enemy.enrageInvulnTimer > 0) {
@@ -2376,7 +2372,7 @@
             }
             enemy.hp -= amount;
             enemy.hitFlash = 0.14;
-            const displayAmt = Number.isInteger(amount) ? amount : (isFinite(amount) ? amount.toFixed(1) : 'INF');
+            const displayAmt = !isFinite(amount) ? 'INF' : (Number.isInteger(amount) ? amount : amount.toFixed(1));
             addFloatingText(enemy.x, enemy.y - 0.35, `-${displayAmt}`, color || '#f87171');
             spawnParticles(enemy.x, enemy.y, enemy.color, 5, '*');
 
@@ -2386,6 +2382,10 @@
                 const idx = state.enemies.indexOf(enemy);
                 if (idx !== -1) state.enemies.splice(idx, 1);
                 state.kills++;
+                if (state.player?.classId === 'overkiller') {
+                    state.player.weaponTimer = Math.max(0, state.player.weaponTimer - 0.25);
+                    state.player.secTimer = Math.max(0, state.player.secTimer - 0.25);
+                }
 
                 state.enemies.forEach(other => {
                     if (other.type === 'KERNEL_TANK' && !other.enraged && Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 21) {
@@ -2395,24 +2395,19 @@
                             other.enrageInvulnTimer = 1.0;
                             addFloatingText(other.x, other.y - 1.0, 'ENRAGED!!', '#ef4444');
                             triggerShake(0.3, 9);
-                            setLog('[!] KernelPanic.Tank [O] ENRAGED! (1s Invuln, +100% SPD, +300% DMG, Covers 7t @ 75%DR!)');
+                            setLog('[!] KernelPanic.Tank [O] ENRAGED! (1s Invuln, +100% SPD, +300% DMG, Absorbs DMG in 7t @ 75%DR!)');
                         }
                     }
                 });
 
                 const bloodStacks = countPassive('blood_cache', state.player);
-                if (bloodStacks > 0 && state.kills % 13 === 0 && state.player.hp < state.player.maxHp) {
+                if (bloodStacks > 0 && state.player.classId !== 'tryhard' && state.kills % 13 === 0 && state.player.hp < state.player.maxHp) {
                     const healAmt = Math.min(state.player.maxHp - state.player.hp, bloodStacks * 3);
                     state.player.hp += healAmt;
                     addFloatingText(state.player.x, state.player.y - 0.7, `+${healAmt} HP`, '#fb7185');
                 }
 
-                state.goldItems.push({
-                    x: enemy.x,
-                    y: enemy.y,
-                    amount: enemy.gold,
-                    bob: 0
-                });
+                state.goldItems.push({ x: enemy.x, y: enemy.y, amount: enemy.gold, bob: 0 });
 
                 if (enemy.type === 'RECURSION_ERR') {
                     spawnEnemy('STACK_FRAME', enemy.x - 0.4, enemy.y, state.floor);
@@ -2432,6 +2427,17 @@
             const p = state.player;
             if (p.isDashing || p.invulnTimer > 0) return;
 
+            if (p.classId === 'tryhard') {
+                if (p.gold >= 750 && p.tryhardNullifyReady) {
+                    p.tryhardNullifyReady = false;
+                    p.invulnTimer = 5.0;
+                    addFloatingText(p.x, p.y - 0.7, 'NULLIFIED! (5s)', '#fbbf24');
+                    setLog('Tryhard $750 perk nullified damage! 5s invincibility!');
+                    return;
+                }
+                dmg = 1;
+            }
+
             p.hp = Math.max(0, p.hp - dmg);
             p.invulnTimer = 0.65;
             triggerShake(0.22, 8);
@@ -2439,19 +2445,17 @@
             spawnParticles(p.x, p.y, '#fb7185', 10, '!');
             setLog(reason);
 
-            // [W] ThreadPool.Barrage triggers Battle Cry after 4 of its shots hit player
+            // ThreadPool.Barrage [W] Battle Cry after 4 total hits on player (0.5s duration, 16-tile radius, +200% SPD & ATK rate, no DMG buff)
             if (sourceEnemy && sourceEnemy.type === 'THREAD_BARRAGE') {
                 sourceEnemy.hitsOnPlayer = (sourceEnemy.hitsOnPlayer || 0) + 1;
-                if (sourceEnemy.hitsOnPlayer >= 4) {
-                    sourceEnemy.hitsOnPlayer = 0;
+                if (sourceEnemy.hitsOnPlayer % 4 === 0) {
                     addFloatingText(sourceEnemy.x, sourceEnemy.y - 0.9, 'BATTLE CRY!', '#bef264');
                     spawnParticles(sourceEnemy.x, sourceEnemy.y, '#bef264', 10, '!');
                     state.enemies.forEach(allyEnemy => {
-                        if (Math.hypot(allyEnemy.x - sourceEnemy.x, allyEnemy.y - sourceEnemy.y) <= 21) {
-                            allyEnemy.buffTimer = Math.max(allyEnemy.buffTimer || 0, 2.5);
+                        if (Math.hypot(allyEnemy.x - sourceEnemy.x, allyEnemy.y - sourceEnemy.y) <= 16) {
+                            allyEnemy.buffTimer = Math.max(allyEnemy.buffTimer || 0, 0.5);
                         }
                     });
-                    setLog('[W] ThreadPool.Barrage triggered BATTLE CRY! (+200% SPD/DMG, 2.5s)');
                 }
             }
 
@@ -2472,6 +2476,11 @@
         // 10. PASSIVE DRAFT & UPGRADE SHOP
         // ==========================================
         function openPassiveDraftThenShop() {
+            if (state.player?.classId === 'tryhard') {
+                state.mode = 'PLAYING';
+                generateFloor(state.floor + 1);
+                return;
+            }
             state.mode = 'SHOP';
             const modal = document.getElementById('passive-modal');
             const grid = document.getElementById('passive-cards-grid');
@@ -2555,11 +2564,7 @@
                     desc: isTimeMachineWarp ? '+3 Max HP & heal 3 (No stage cap in Time Machine)' : `+3 Max HP & heal 3 (${hpCapLeft}/5 left this floor)`,
                     cost: scaleCost(7),
                     available: hpCapLeft > 0,
-                    apply: () => {
-                        p.maxHp += 3;
-                        p.hp = Math.min(p.maxHp, p.hp + 3);
-                        p.hpUpgradesThisFloor++;
-                    }
+                    apply: () => { p.maxHp += 3; p.hp = Math.min(p.maxHp, p.hp + 3); p.hpUpgradesThisFloor++; }
                 },
                 {
                     id: 'heal',
@@ -2568,9 +2573,7 @@
                     desc: 'Restore +10 HP',
                     cost: scaleCost(5),
                     available: p.hp < p.maxHp,
-                    apply: () => {
-                        p.hp = Math.min(p.maxHp, p.hp + 10);
-                    }
+                    apply: () => { p.hp = Math.min(p.maxHp, p.hp + 10); }
                 },
                 {
                     id: 'weapon_dmg',
@@ -2579,10 +2582,7 @@
                     desc: isTimeMachineWarp ? '+5% Perm ALL DMG (No stage cap in Time Machine)' : `+5% Perm ALL DMG (${dmgCapLeft}/3 left this floor)`,
                     cost: scaleCost(8),
                     available: dmgCapLeft > 0,
-                    apply: () => {
-                        p.baseDmgMult = +(p.baseDmgMult * 1.05).toFixed(4);
-                        p.dmgUpgradesThisFloor++;
-                    }
+                    apply: () => { p.baseDmgMult = +(p.baseDmgMult * 1.05).toFixed(4); p.dmgUpgradesThisFloor++; }
                 },
                 {
                     id: 'override_machine',
@@ -2591,9 +2591,7 @@
                     desc: '+5% ALL DMG for next stage only (No cap; resets after floor)',
                     cost: overrideCost,
                     available: true,
-                    apply: () => {
-                        p.overrideLevel++;
-                    }
+                    apply: () => { p.overrideLevel++; }
                 },
                 {
                     id: 'weapon_cd',
@@ -2602,11 +2600,7 @@
                     desc: isTimeMachineWarp ? `-5% CD (No stage cap, ${cdRunLeft}/5 run)` : `-5% CD (${cdStageLeft}/2 floor, ${cdRunLeft}/5 run)`,
                     cost: scaleCost(9),
                     available: cdStageLeft > 0 && cdRunLeft > 0,
-                    apply: () => {
-                        p.weaponCd = Math.max(0.01, +(p.weaponCd * 0.95).toFixed(3));
-                        p.cdUpgradesThisFloor++;
-                        p.cdUpgradesTotal++;
-                    }
+                    apply: () => { p.weaponCd = Math.max(0.01, +(p.weaponCd * 0.95).toFixed(3)); p.cdUpgradesThisFloor++; p.cdUpgradesTotal++; }
                 },
                 {
                     id: 'dash_cd',
@@ -2615,10 +2609,7 @@
                     desc: `-0.1s Dash CD (${dashCapLeft}/5 left this run)`,
                     cost: scaleCost(8),
                     available: dashCapLeft > 0,
-                    apply: () => {
-                        p.dashCooldown = Math.max(0.5, +(p.dashCooldown - 0.1).toFixed(2));
-                        p.dashUpgradesTotal++;
-                    }
+                    apply: () => { p.dashCooldown = Math.max(0.5, +(p.dashCooldown - 0.1).toFixed(2)); p.dashUpgradesTotal++; }
                 },
                 {
                     id: 'magnet',
@@ -2627,10 +2618,7 @@
                     desc: `+0.25 "$" pickup radius (${magnetCapLeft}/10 left this run)`,
                     cost: scaleCost(6),
                     available: magnetCapLeft > 0,
-                    apply: () => {
-                        p.magnetRadius = +(p.magnetRadius + 0.25).toFixed(2);
-                        p.magnetUpgradesTotal++;
-                    }
+                    apply: () => { p.magnetRadius = +(p.magnetRadius + 0.25).toFixed(2); p.magnetUpgradesTotal++; }
                 }
             ];
 
@@ -2663,11 +2651,8 @@
             document.getElementById('btn-next-floor').onclick = () => {
                 document.getElementById('shop-modal').classList.add('hidden');
                 state.mode = 'PLAYING';
-                if (isTimeMachineWarp) {
-                    generateFloor(state.floor);
-                } else {
-                    generateFloor(state.floor + 1);
-                }
+                if (isTimeMachineWarp) generateFloor(state.floor);
+                else generateFloor(state.floor + 1);
             };
         }
 
@@ -2748,17 +2733,13 @@
             }
 
             state.goldItems.forEach(g => {
-                const sx = offsetX + g.x * tileSize;
-                const sy = offsetY + (g.y + Math.sin(g.bob) * 0.08) * tileSize;
                 ctx.fillStyle = '#fbbf24';
-                ctx.fillText('$', sx, sy);
+                ctx.fillText('$', offsetX + g.x * tileSize, offsetY + (g.y + Math.sin(g.bob) * 0.08) * tileSize);
             });
 
             state.healthItems.forEach(hi => {
-                const sx = offsetX + hi.x * tileSize;
-                const sy = offsetY + hi.y * tileSize;
                 ctx.fillStyle = '#34d399';
-                ctx.fillText('+', sx, sy);
+                ctx.fillText('+', offsetX + hi.x * tileSize, offsetY + hi.y * tileSize);
             });
 
             state.bombs.forEach(b => {
@@ -2804,7 +2785,7 @@
                 const alpha = b.timer / b.maxTimer;
                 ctx.save();
                 ctx.strokeStyle = `rgba(244, 114, 182, ${alpha * 0.45})`;
-                ctx.lineWidth = tileSize * 1.6;
+                ctx.lineWidth = tileSize * 1.6 * (p.classId === 'coder' ? 1.5 : 1.0);
                 ctx.lineCap = 'round';
                 ctx.beginPath();
                 ctx.moveTo(offsetX + b.x1 * tileSize, offsetY + b.y1 * tileSize);
@@ -2944,7 +2925,10 @@
             const w = WEAPON_CATALOG[p.weaponId];
             document.getElementById('hud-weapon-glyph').textContent = `${w.glyph}:`;
             const wEl = document.getElementById('hud-weapon');
-            if (p.weaponId === 'greedygun') {
+            if (p.classId === 'tryhard') {
+                wEl.textContent = 'LOCKED';
+                wEl.className = 'font-bold text-slate-500';
+            } else if (p.weaponId === 'greedygun') {
                 wEl.textContent = `${p.weaponAmmo}/${p.weaponMaxAmmo}`;
                 wEl.className = p.weaponAmmo > 0 ? 'font-bold text-amber-300' : 'font-bold text-rose-400';
             } else if (p.weaponTimer <= 0) {
@@ -2958,7 +2942,10 @@
             const sec = SECONDARY_CATALOG[p.secId];
             document.getElementById('hud-sec-glyph').textContent = `${sec.glyph}:`;
             const sEl = document.getElementById('hud-sec');
-            if (p.secId === 'pewpew') {
+            if (p.classId === 'tryhard') {
+                sEl.textContent = 'LOCKED';
+                sEl.className = 'font-bold text-slate-500';
+            } else if (p.secId === 'pewpew') {
                 if (p.secReloading) {
                     sEl.textContent = `RLD ${p.secReloadTimer.toFixed(1)}s`;
                     sEl.className = 'font-bold text-rose-400';
@@ -3041,15 +3028,19 @@
             document.getElementById('gameover-modal').classList.add('hidden');
 
             if (useTimeMachine && bestStageBeaten > 1) {
-                const inp = document.getElementById('input-time-machine-stage');
-                const chosen = parseInt(inp?.value, 10);
-                const targetFloor = (chosen >= 1 && chosen <= bestStageBeaten) ? chosen : bestStageBeaten;
-                state.floor = targetFloor;
-                const startGold = Math.floor(Math.pow(2 * targetFloor + 10, 2.25));
+                const raw = parseInt(document.getElementById('tm-stage-input').value, 10);
+                const chosenStage = Math.max(1, Math.min(bestStageBeaten, isNaN(raw) ? bestStageBeaten : raw));
+                state.floor = chosenStage;
+                const startGold = getTimeMachineGold(chosenStage);
                 state.player.gold = startGold;
                 state.totalGoldEarned = startGold;
                 updateHUD();
-                openUpgradeShop(true);
+                if (state.player.classId === 'tryhard') {
+                    state.mode = 'PLAYING';
+                    generateFloor(chosenStage);
+                } else {
+                    openUpgradeShop(true);
+                }
             } else {
                 state.mode = 'PLAYING';
                 generateFloor(1);
@@ -3087,16 +3078,8 @@
 
         // Bind UI Buttons
         document.getElementById('btn-start-game').onclick = () => startNewRun(false);
-        document.getElementById('input-time-machine-stage')?.addEventListener('input', updateTimeMachineButton);
-        document.getElementById('btn-time-machine').onclick = () => {
-            const inp = document.getElementById('input-time-machine-stage');
-            const chosen = parseInt(inp?.value, 10);
-            if (!chosen || chosen < 1 || chosen > bestStageBeaten) {
-                setLog(`Enter a valid beaten stage (1 - ${bestStageBeaten})!`);
-                return;
-            }
-            startNewRun(true);
-        };
+        document.getElementById('btn-time-machine').onclick = () => startNewRun(true);
+        document.getElementById('tm-stage-input').addEventListener('input', updateTimeMachineButton);
         document.getElementById('btn-restart').onclick = () => returnToLoadout();
         document.getElementById('btn-intel').onclick = () => toggleIntelModal();
         document.getElementById('btn-mobile-toggle').onclick = () => toggleMobileMode();
